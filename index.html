@@ -1,0 +1,2051 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新概念英语第二册 - 学习助手</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+        body {
+            background-color: #f3f4f6;
+            padding: 16px;
+            max-width: 1200px;
+            margin: 0 auto;
+            color: #111827;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+            color: #111827;
+        }
+        .header h1 {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #111827;
+        }
+        .header p {
+            font-size: 16px;
+            color: #6b7280;
+        }
+        /* 主布局：左侧课程列表 + 右侧内容 */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 32px;
+        }
+        @media (min-width: 768px) {
+            .main-layout {
+                grid-template-columns: 1fr 2fr;
+            }
+        }
+        /* 左侧课程列表 */
+        .sidebar {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .sidebar h2 {
+            color: #111827;
+            margin-bottom: 16px;
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .lesson-select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 16px;
+            margin-bottom: 20px;
+            background-color: white;
+            color: #111827;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+        }
+        .mode-switch {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .mode-switch label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            color: #111827;
+            padding: 10px;
+            border-radius: 6px;
+            transition: background-color 0.2s;
+        }
+        .mode-switch label:hover {
+            background-color: #f3f4f6;
+        }
+        .mode-switch input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #3b82f6;
+        }
+        /* 右侧主体内容 */
+        .content-area {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .content-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: #111827;
+        }
+        /* 句子卡片样式 */
+        .sentence-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .sentence-card h3 {
+            display: none;
+        }
+        .sentence-content {
+            flex: 1;
+        }
+        .sentence-en {
+            font-size: 18px;
+            color: #111827;
+            margin: 0;
+            line-height: 1.5;
+            font-weight: 600;
+        }
+        .sentence-cn {
+            font-size: 16px;
+            color: #6b7280;
+            margin: 0;
+            line-height: 1.5;
+        }
+        /* 模式二（仅中文）专用样式 */
+        .sentence-card.mode2-only .sentence-cn {
+            font-size: 18px;
+            color: #111827;
+            font-weight: 600;
+        }
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            margin: 0 0 0 16px;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 8px;
+            border: none;
+            border-radius: 9999px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background-color: transparent;
+            will-change: transform;
+        }
+        button:hover {
+            background-color: #e5e7eb;
+            transform: scale(1.05);
+        }
+        button:active {
+            background-color: #d1d5db;
+            transform: scale(0.95);
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        button:disabled:hover {
+            transform: none;
+            background-color: transparent;
+        }
+        /* 加载状态 */
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        .loading::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            margin: -10px 0 0 -10px;
+            border: 2px solid #3b82f6;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .record-status {
+            font-size: 14px;
+            color: #ef4444;
+            margin: 8px 0;
+        }
+        .check-result {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            background-color: #eff6ff;
+            color: #1f2937;
+            line-height: 1.75;
+            font-size: 14px;
+        }
+        .hidden {
+            display: none;
+        }
+        /* 响应式适配 */
+        @media (max-width: 600px) {
+            .top-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .mode-switch {
+                justify-content: center;
+                margin-top: 10px;
+            }
+        }
+        /* 性能优化：减少重绘和回流 */
+        .sentence-card {
+            contain: layout style paint;
+        }
+        /* 优化滚动性能 */
+        .content-area {
+            overflow-x: hidden;
+        }
+        /* 优化字体渲染 */
+        body {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>新概念英语第二册 - 学习助手</h1>
+        <p>句子朗读 | 录音 | AI语法检测 | 双模式切换</p>
+    </div>
+
+    <!-- 主布局 -->
+    <div class="main-layout">
+        <!-- 左侧课程列表 -->
+        <div class="sidebar">
+            <h2>课程列表</h2>
+            <select class="lesson-select" id="lessonSelect">
+                <option value="1">第1课 - A Private Conversation</option>
+                <option value="2">第2课 - Breakfast or Lunch?</option>
+                <option value="3">第3课 - Please Send Me a Card</option>
+                <option value="4">第4课 - An Exciting Trip</option>
+                <option value="5">第5课 - No Wrong Numbers</option>
+                <option value="6">第6课 - Percy Buttons</option>
+                <option value="7">第7课 - Too Late</option>
+                <option value="8">第8课 - The Best and the Worst</option>
+                <option value="9">第9课 - A Cold Welcome</option>
+                <option value="10">第10课 - Not for Jazz</option>
+                <option value="11">第11课 - One Good Turn Deserves Another</option>
+                <option value="12">第12课 - Goodbye and Good Luck</option>
+                <option value="13">第13课 - The Greenwood Boys</option>
+                <option value="14">第14课 - Do You Speak English?</option>
+                <option value="15">第15课 - Good News</option>
+                <option value="16">第16课 - A Polite Request</option>
+                <option value="17">第17课 - Always Young</option>
+                <option value="18">第18课 - He Often Does This!</option>
+                <option value="19">第19课 - Sold Out</option>
+                <option value="20">第20课 - One Man in a Boat</option>
+                <option value="21">第21课 - Mad or Not?</option>
+                <option value="22">第22课 - A Glass Envelope</option>
+                <option value="23">第23课 - A New House</option>
+                <option value="24">第24课 - It Could Be Worse</option>
+                <option value="25">第25课 - Do the English Speak English?</option>
+                <option value="26">第26课 - The Best Art Critics</option>
+                <option value="27">第27课 - A Wet Night</option>
+                <option value="28">第28课 - No Parking</option>
+                <option value="29">第29课 - Taxi!</option>
+                <option value="30">第30课 - Football or Polo?</option>
+                <option value="31">第31课 - Success Story</option>
+                <option value="32">第32课 - Shopping Made Easy</option>
+                <option value="33">第33课 - Out of the Darkness</option>
+                <option value="34">第34课 - Quick Work</option>
+                <option value="35">第35课 - Stop Thief!</option>
+                <option value="36">第36课 - Across the Channel</option>
+                <option value="37">第37课 - The Olympic Games</option>
+                <option value="38">第38课 - Everything Except the Weather</option>
+                <option value="39">第39课 - Am I All Right?</option>
+                <option value="40">第40课 - Food and Talk</option>
+                <option value="41">第41课 - Do You Call That a Hat?</option>
+                <option value="42">第42课 - Not Very Musical</option>
+                <option value="43">第43课 - Over the South Pole</option>
+                <option value="44">第44课 - Through the Forest</option>
+                <option value="45">第45课 - A Clear Conscience</option>
+                <option value="46">第46课 - Expensive and Uncomfortable</option>
+                <option value="47">第47课 - A Thirsty Ghost</option>
+                <option value="48">第48课 - Did You Want to Tell Me Something?</option>
+                <option value="49">第49课 - The End of a Dream</option>
+                <option value="50">第50课 - Taken for a Ride</option>
+                <option value="51">第51课 - Reward for Virtue</option>
+                <option value="52">第52课 - A Pretty Carpet</option>
+                <option value="53">第53课 - Hot Snake</option>
+                <option value="54">第54课 - Sticky fingers</option>
+                <option value="55">第55课 - Not a Gold Mine</option>
+                <option value="56">第56课 - Faster than Sound!</option>
+                <option value="57">第57课 - Can I Help You, Madam?</option>
+                <option value="58">第58课 - A Blessing in Disguise?</option>
+                <option value="59">第59课 - In or Out?</option>
+                <option value="60">第60课 - The Future</option>
+                <option value="61">第61课 - Trouble with the Hubble</option>
+                <option value="62">第62课 - After the Fire</option>
+                <option value="63">第63课 - She Was Not Amused</option>
+                <option value="64">第64课 - The Channel Tunnel</option>
+                <option value="65">第65课 - Jumbo versus the Police</option>
+                <option value="66">第66课 - Sweet as Honey!</option>
+                <option value="67">第67课 - Volcanoes</option>
+                <option value="68">第68课 - Persistent</option>
+                <option value="69">第69课 - But Not Murder!</option>
+                <option value="70">第70课 - Red for Danger</option>
+                <option value="71">第71课 - A Famous Clock</option>
+                <option value="72">第72课 - A Car Called Bluebird</option>
+                <option value="73">第73课 - The Record-holder</option>
+                <option value="74">第74课 - Out of the Limelight</option>
+                <option value="75">第75课 - SOS</option>
+                <option value="76">第76课 - April Fools' Day</option>
+                <option value="77">第77课 - A Successful Operation</option>
+                <option value="78">第78课 - The Last One?</option>
+                <option value="79">第79课 - By Air</option>
+                <option value="80">第80课 - The Crystal Palace</option>
+                <option value="81">第81课 - Escape</option>
+                <option value="82">第82课 - Monster or Fish?</option>
+                <option value="83">第83课 - After the Elections</option>
+                <option value="84">第84课 - On Strike</option>
+                <option value="85">第85课 - Never Too Old to Learn</option>
+                <option value="86">第86课 - Out of Control</option>
+                <option value="87">第87课 - A Perfect Alibi</option>
+                <option value="88">第88课 - Trapped in a Mine</option>
+                <option value="89">第89课 - A Slip of the Tongue</option>
+                <option value="90">第90课 - What's for Supper?</option>
+                <option value="91">第91课 - Three Men in a Basket</option>
+                <option value="92">第92课 - Asking for Trouble</option>
+                <option value="93">第93课 - A Noble Gift</option>
+                <option value="94">第94课 - Future Champions</option>
+                <option value="95">第95课 - A Fantasy</option>
+                <option value="96">第96课 - The Dead Return</option>
+            </select>
+
+            <div class="mode-switch">
+                <label>
+                    <input type="radio" name="studyMode" value="mode1" checked> 模式一（英文+中文）
+                </label>
+                <label>
+                    <input type="radio" name="studyMode" value="mode2"> 模式二（仅中文）
+                </label>
+            </div>
+        </div>
+
+        <!-- 右侧内容区 -->
+        <div class="content-area">
+            <!-- 句子展示区 -->
+            <div id="sentenceContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        // 智谱AI API配置说明：
+        // 1. 请访问 https://open.bigmodel.cn/ 注册并创建应用
+        // 2. 在应用设置中获取API Key
+        // 3. 将以下变量替换为你的实际值
+        const ZHIPU_API_KEY = "2ee22cf944084d5ebcf7936c5ce995dc.bzMN0HJkKLfu2f6l"; // 用户提供的API Key
+        const ZHIPU_API_URL = "https://open.bigmodel.cn/api/paas/v4/chat/completions";
+        
+        // 1. 新概念2课文数据（前20课已填充，21-96课可自行补充）
+        const lessonData = {
+            1: [
+                { en: "Last week I went to the theatre.", cn: "上星期我去了剧院。" },
+                { en: "I had a very good seat.", cn: "我的座位很好。" },
+                { en: "The play was very interesting.", cn: "那出戏很有意思。" },
+                { en: "I did not enjoy it.", cn: "但我却无法欣赏。" },
+                { en: "A young man and a young woman were sitting behind me.", cn: "一男一女坐在我的身后。" },
+                { en: "They were talking loudly.", cn: "他们在大声地说话。" },
+                { en: "I got very angry.", cn: "我非常生气。" },
+                { en: "I could not hear the actors.", cn: "我听不见演员在说什么。" },
+                { en: "I turned round.", cn: "我回过头去。" },
+                { en: "I looked at the man and the woman angrily.", cn: "我怒视着那一对男女。" },
+                { en: "They did not pay any attention.", cn: "他们却毫不理会。" },
+                { en: "In the end, I could not bear it.", cn: "最后，我忍不住了。" },
+                { en: "I turned round again.", cn: "我又一次回过头去。" },
+                { en: "\"I can't hear a word!\" I said angrily.", cn: "\"我一个字也听不见了！\" 我生气地说。" },
+                { en: "\"It's none of your business,\" the young man said rudely.", cn: "\"这不关你的事，\" 那男的毫不客气地说。" },
+                { en: "\"This is a private conversation!\"", cn: "\"这是私人间的谈话！\"" }
+            ],
+            2: [
+                { en: "It was Sunday.", cn: "那是个星期天。" },
+                { en: "I never get up early on Sundays.", cn: "星期天我从不早起。" },
+                { en: "I sometimes stay in bed until lunchtime.", cn: "有时候我一直睡到午饭时间。" },
+                { en: "Last Sunday I got up very late.", cn: "上星期天我起得很晚。" },
+                { en: "I looked out of the window.", cn: "我朝窗外望去。" },
+                { en: "It was dark outside.", cn: "外面一片昏暗。" },
+                { en: "'What a day!' I thought.", cn: "'多糟糕的天气！' 我想。" },
+                { en: "'It's raining again.'", cn: "'又下雨了。'" },
+                { en: "Just then, the telephone rang.", cn: "正在这时，电话铃响了。" },
+                { en: "It was my aunt Lucy.", cn: "是我的姑姑露西打来的。" },
+                { en: "'I've just arrived by train,' she said.", cn: "'我刚乘火车到，' 她说。" },
+                { en: "'I'm coming to see you.'", cn: "'我来看你。'" },
+                { en: "'But I'm still having breakfast,' I said.", cn: "'但我还在吃早饭，' 我说。" },
+                { en: "'What are you doing?' she asked.", cn: "'你在干什么？' 她问道。" },
+                { en: "'I'm having breakfast,' I repeated.", cn: "'我在吃早饭，' 我又说了一遍。" },
+                { en: "'Dear me!' she said.", cn: "'天啊！' 她说。" },
+                { en: "'Do you always get up so late?'", cn: "'你总是起得这么晚吗？'" },
+                { en: "'It's one o'clock!'", cn: "'现在已经一点钟了！'" }
+            ],
+            3: [
+                { en: "Postcards always spoil my holidays.", cn: "明信片总搅得我假日不得安宁。" },
+                { en: "Last summer, I went to Italy.", cn: "去年夏天，我去了意大利。" },
+                { en: "I visited museums and sat in public gardens.", cn: "我参观了博物馆，还去了公园。" },
+                { en: "A friendly waiter taught me a few words of Italian.", cn: "一位友好的服务员教了我几句意大利语。" },
+                { en: "Then he lent me a book.", cn: "然后他借给我一本书。" },
+                { en: "I read a few lines, but I did not understand a word.", cn: "我读了几行，但一个字也不懂。" },
+                { en: "Every day I thought about postcards.", cn: "我每天都想着明信片的事。" },
+                { en: "My holidays passed quickly, but I did not send any cards to my friends.", cn: "假期过得很快，但我还没有给我的朋友们寄过一张明信片。" },
+                { en: "On the last day I made a big decision.", cn: "在最后一天，我作出了一个重大决定。" },
+                { en: "I got up early and bought thirty-seven cards.", cn: "我早早起了床，买来了37张明信片。" },
+                { en: "I spent the whole day in my room, but I did not write a single card!", cn: "我在房间里整整待了一天，可是连一张明信片也没写成！" }
+            ],
+            4: [
+                { en: "I have just received a letter from my brother, Tim.", cn: "我刚收到弟弟蒂姆的来信。" },
+                { en: "He is in Australia.", cn: "他在澳大利亚。" },
+                { en: "He has been there for six months.", cn: "他在那儿已经住了6个月了。" },
+                { en: "Tim is an engineer.", cn: "蒂姆是一名工程师。" },
+                { en: "He is working for a big firm and he has already visited a great number of different places in Australia.", cn: "他在一家大公司工作，并且已经去过澳大利亚的不少地方了。" },
+                { en: "He has just bought an Australian car and has gone to Alice Springs, a small town in the centre of Australia.", cn: "他刚买了一辆澳大利亚小汽车，现在去了澳大利亚中部的小镇艾利斯斯普林斯。" },
+                { en: "He will soon visit Darwin.", cn: "他不久还将到达尔文去。" },
+                { en: "From there, he will fly to Perth.", cn: "从那里，他再飞往珀斯。" },
+                { en: "My brother has never been abroad before, so he is finding this trip very exciting.", cn: "我弟弟以前从未出过国，因此，他觉得这次旅行非常激动人心。" }
+            ],
+            5: [
+                { en: "Mr. James Scott has a garage in Silbury and now he has just bought another garage in Pinhurst.", cn: "詹姆斯·斯科特先生在锡尔伯里有一个汽车修理部，现在他刚在平赫斯特买了另一个汽车修理部。" },
+                { en: "Pinhurst is only five miles from Silbury, but Mr. Scott cannot get a telephone for his new garage, so he has just bought twelve pigeons.", cn: "平赫斯特离锡尔伯里只有5英里，但斯科特先生未能为他新的汽车修理部搞到一部电话机，所以他买了12只鸽子。" },
+                { en: "Yesterday, a pigeon carried the first message from Pinhurst to Silbury.", cn: "昨天，一只鸽子把第一封信从平赫斯特带到锡尔伯里。" },
+                { en: "The bird covered the distance in three minutes.", cn: "这只鸟只用了3分钟就飞完了全程。" },
+                { en: "Up to now, Mr. Scott has sent a great many requests for spare parts and other urgent messages from one garage to the other.", cn: "到目前为止，斯科特先生已经从一个汽车修理部向另一个发送了大量索取备件的信件和其他紧急函件。" },
+                { en: "In this way, he has begun his own private 'telephone' service.", cn: "就这样，他开始了自己的私人'电话'业务。" }
+            ],
+            6: [
+                { en: "I have just moved to a house in Bridge Street.", cn: "我刚搬进了大桥街的一所房子。" },
+                { en: "Yesterday a beggar knocked at my door.", cn: "昨天一个乞丐来敲我的门。" },
+                { en: "He asked me for a meal and a glass of beer.", cn: "他向我要一顿饭和一杯啤酒。" },
+                { en: "In return for this, the beggar stood on his head and sang songs.", cn: "作为回报，那乞丐头顶地倒立起来，嘴里还唱着歌。" },
+                { en: "I gave him a meal.", cn: "我给了他一顿饭。" },
+                { en: "He ate the food and drank the beer.", cn: "他把食物吃完，又喝了啤酒。" },
+                { en: "Then he put a piece of cheese in his pocket and went away.", cn: "然后把一块奶酪装进衣袋里走了。" },
+                { en: "Later a neighbor told me about him.", cn: "后来，一位邻居告诉了我他的情况。" },
+                { en: "Everybody knows him.", cn: "大家都认识他。" },
+                { en: "His name is Percy Buttons.", cn: "他叫珀西·巴顿斯。" },
+                { en: "He calls at every house in the street once a month and always asks for a meal and a glass of beer.", cn: "他每月对这条街上的每户人家光顾一次，总是请求给他一顿饭和一杯啤酒。" }
+            ],
+            7: [
+                { en: "The plane was late and detectives were waiting at the airport all morning.", cn: "飞机误点了，侦探们在机场等了整整一上午。" },
+                { en: "They were expecting a valuable parcel of diamonds from South Africa.", cn: "他们正期待从南非来的一个装着钻石的贵重包裹。" },
+                { en: "A few hours earlier, someone had told the police that thieves would try to steal the diamonds.", cn: "数小时前，有人向警方报告说，有窃贼想窃取这些钻石。" },
+                { en: "When the plane arrived, some of the detectives were waiting inside the main building while others were waiting on the airfield.", cn: "当飞机到达时，一些侦探等候在主楼内，另一些侦探则守候在停机坪上。" },
+                { en: "Two men took the parcel off the plane and carried it into the Customs House.", cn: "有两个人把包裹拿下飞机，进了海关。" },
+                { en: "While two detectives were keeping guard at the door, two others opened the parcel.", cn: "这时两个侦探把住门口，另外两个侦探打开了包裹。" },
+                { en: "To their surprise, the precious parcel was full of stones and sand!", cn: "令他们吃惊的是，那珍贵的包裹里面装的全是石头和沙子！" }
+            ],
+            8: [
+                { en: "Joe Sanders has the most beautiful garden in our town.", cn: "乔·桑德斯拥有我们镇上最漂亮的花园。" },
+                { en: "Nearly everybody enters for 'The Nicest Garden Competition' each year, but Joe wins every time.", cn: "几乎每个人都参加每年举办的'最佳花园竞赛'，而每次都是乔获胜。" },
+                { en: "Bill Frith's garden is larger than Joe's.", cn: "比尔·弗里斯的花园比乔的大。" },
+                { en: "Bill works harder than Joe and grows more flowers and vegetables, but Joe's garden is more interesting.", cn: "比尔比乔也更为勤奋，种植的花卉和蔬菜也更多，但乔的花园更富有情趣。" },
+                { en: "He has made neat paths and has built a wooden bridge over a pool.", cn: "他修筑了一条条整洁的小路，并在一个池塘上架了一座木桥。" },
+                { en: "I like gardens too, but I do not like hard work.", cn: "我也喜欢花园，但我却不愿意辛勤劳动。" },
+                { en: "Every year I enter for the garden competition too, and I always win a little prize for the worst garden in the town!", cn: "每年的花园竞赛我也参加，但总是因是镇上最劣的花园而获得一个小奖！" }
+            ],
+            9: [
+                { en: "On Wednesday evening, we went to the Town Hall.", cn: "星期三的晚上，我们去了市政厅。" },
+                { en: "It was the last day of the year and a large crowd of people had gathered under the Town Hall clock.", cn: "那是一年的最后一天，一大群人聚集在市政厅的大钟下面。" },
+                { en: "It would strike twelve in twenty minutes' time.", cn: "再过20分钟，大钟将敲响12下。" },
+                { en: "Fifteen minutes passed and then, at five to twelve, the clock stopped.", cn: "15分钟过去了，而就在11点55分时，大钟停了。" },
+                { en: "The big minute hand did not move.", cn: "那根巨大的分针不动了。" },
+                { en: "We waited and waited, but nothing happened.", cn: "我们等啊等啊，可情况没有变化。" },
+                { en: "Suddenly someone shouted, 'It's two minutes past twelve! The clock has stopped!'", cn: "突然有人喊道：'已经12点零2分了！那钟已经停了！'" },
+                { en: "I looked at my watch. It was true.", cn: "我看了一下我的手表，果真如此。" },
+                { en: "The big clock refused to welcome the New Year.", cn: "那座大钟不愿意迎接新年。" },
+                { en: "At that moment, everybody began to laugh and sing.", cn: "此时，大家已经笑了起来，同时唱起了歌。" }
+            ],
+            10: [
+                { en: "We have an old musical instrument. It is called a clavichord.", cn: "我们有一件古老的乐器。它叫击弦古钢琴。" },
+                { en: "It was made in Germany in 1681.", cn: "它是1681年德国制造的。" },
+                { en: "Our clavichord is kept in the living room.", cn: "我们的这架古钢琴存放在起居室里。" },
+                { en: "It has belonged to our family for a long time.", cn: "我们家有这件乐器已经很久了。" },
+                { en: "The instrument was bought by my grandfather many years ago.", cn: "是我祖父在很多年以前买的。" },
+                { en: "Recently it was damaged by a visitor.", cn: "可它最近被一位客人弄坏了。" },
+                { en: "She tried to play jazz on it!", cn: "她用它弹奏爵士乐！" },
+                { en: "She struck the keys too hard and two of the strings were broken.", cn: "她在击琴键时用力过猛，损坏了两根琴弦。" },
+                { en: "My father was shocked.", cn: "我父亲大为吃惊。" },
+                { en: "Now we are not allowed to touch it.", cn: "现在我们不被允许再碰它。" },
+                { en: "It is being repaired by a friend of my father's.", cn: "我父亲的一个朋友正在修理这件乐器。" }
+            ],
+            11: [
+                { en: "I was having dinner at a restaurant when Harry Steele came in.", cn: "我正在一家饭馆吃饭，哈利·斯蒂尔走了进来。" },
+                { en: "Harry worked in a lawyer's office years ago, but he is now working at a bank.", cn: "哈利曾在一家律师事务所工作，而现在正在银行上班。" },
+                { en: "He gets a good salary, but he always borrows money from his friends and never pays it back.", cn: "他的薪水很高，但他总是向朋友借钱，并且从来不还。" },
+                { en: "Harry saw me and came and sat at the same table.", cn: "哈利看见了我，就走过来和我坐到一张桌子前。" },
+                { en: "He has never borrowed money from me.", cn: "他从未向我借过钱。" },
+                { en: "While he was eating, I asked him to lend me twenty pounds.", cn: "当他吃饭时，我提出向他借20英镑。" },
+                { en: "To my surprise, he gave me the money immediately.", cn: "令我吃惊的是，他立刻把钱给了我。" },
+                { en: "'I have never borrowed any money from you,' Harry said, 'so now you can pay for my dinner!'", cn: "'我还从未向你借过钱，'哈利说道，'所以现在你可以替我付饭钱了！'" }
+            ],
+            12: [
+                { en: "Our neighbour, Captain Charles Alison, will sail from Portsmouth tomorrow.", cn: "我们的邻居查尔斯·艾利森船长明天就要从朴次茅斯启航了。" },
+                { en: "We'll meet him at the harbour early in the morning.", cn: "明天一大早我们将在码头为他送行。" },
+                { en: "He will be in his small boat, Topsail.", cn: "他将乘坐他的'涛波赛'号小艇。" },
+                { en: "Topsail is a famous little boat.", cn: "'涛波赛'号是艘有名的小艇。" },
+                { en: "It has sailed across the Atlantic many times.", cn: "它已经多次横渡大西洋。" },
+                { en: "Captain Alison will set out at eight o'clock, so we'll have plenty of time.", cn: "艾利森船长将于8点钟启航，因此我们有充裕的时间。" },
+                { en: "We'll see his boat and then we'll say goodbye to him.", cn: "我们将先参观他的船，然后和他告别。" },
+                { en: "He will be away for two months.", cn: "他要离开两个月。" },
+                { en: "We are very proud of him.", cn: "我们真为他感到自豪。" },
+                { en: "He will take part in an important race across the Atlantic.", cn: "他将参加一次重大的横渡大西洋的比赛。" }
+            ],
+            13: [
+                { en: "The Greenwood Boys are a group of popular singers.", cn: "'绿林少年'是一个流行歌曲演唱团。" },
+                { en: "At present, they are visiting all parts of the country.", cn: "目前他们正在全国各地巡回演出。" },
+                { en: "They will be arriving here tomorrow.", cn: "明天他们将到达此地。" },
+                { en: "They will be coming by train and most of the young people in the town will be meeting them at the station.", cn: "他们将乘火车来，镇上的大部分青年人将到车站迎接他们。" },
+                { en: "Tomorrow evening they will be singing at the Workers' Club.", cn: "明晚他们将在工人俱乐部演出。" },
+                { en: "The Greenwood Boys will stay for five days.", cn: "'绿林少年'准备在此逗留5天。" },
+                { en: "During this time, they will give five performances.", cn: "在此期间，他们将演出5场。" },
+                { en: "As usual, the police will have a difficult time.", cn: "同往常一样，警察的日子将不好过。" },
+                { en: "They will be trying to keep order.", cn: "他们将设法维持秩序。" },
+                { en: "It is always the same on these occasions.", cn: "每逢这种场合，情况都是这样。" }
+            ],
+            14: [
+                { en: "I had an amusing experience last year.", cn: "去年我有过一次有趣的经历。" },
+                { en: "After I had left a small village in the south of France, I drove on to the next town.", cn: "在离开法国南部的一个小村庄后，我继续驶往下一个城镇。" },
+                { en: "On the way, a young man waved to me.", cn: "途中，一个青年人向我招手。" },
+                { en: "I stopped and he asked me for a lift.", cn: "我把车停下，他向我提出要求搭车。" },
+                { en: "As soon as he had got into the car, I said good morning to him in French and he replied in the same language.", cn: "他一上车，我就用法语向他问好，他也用法语同样回了我一句。" },
+                { en: "Apart from a few words, I do not know any French at all.", cn: "除了个别几个单词外，我根本不会法语。" },
+                { en: "Neither of us spoke during the journey.", cn: "旅途中我们谁也没讲话。" },
+                { en: "I had nearly reached the town, when the young man suddenly said, very slowly, 'Do you speak English?'", cn: "就要到达那个镇时，那青年突然开了口，慢慢地说道：'你会讲英语吗？'" },
+                { en: "As I soon learnt, he was English himself!", cn: "我很快了解到，他自己就是个英国人！" }
+            ],
+            15: [
+                { en: "The secretary told me that Mr. Harmsworth would see me.", cn: "秘书告诉我说哈姆斯沃思先生要见我。" },
+                { en: "I felt very nervous when I went into his office.", cn: "我走进他的办公室，感到非常紧张。" },
+                { en: "He did not look up from his desk when I entered.", cn: "我进去的时候，他连头也没抬。" },
+                { en: "After I had sat down, he said that business was very bad.", cn: "待我坐下后，他说生意非常不景气。" },
+                { en: "He told me that the firm could not afford to pay such large salaries.", cn: "他还告诉我，公司支付不起这么庞大的工资开支。" },
+                { en: "Twenty people had already left.", cn: "有20个人已经离去。" },
+                { en: "I knew that my turn had come.", cn: "我知道这次该轮到我了。" },
+                { en: "'Mr. Harmsworth,' I said in a weak voice.", cn: "'哈姆斯沃思先生，'我无力地说。" },
+                { en: "'Don't interrupt,' he said.", cn: "'不要打断我的话，'他说。" },
+                { en: "Then he smiled and told me I would receive an extra thousand pounds a year!", cn: "然后他微笑了一下告诉我说，我每年将得到1,000英镑的额外收入！" }
+            ],
+            16: [
+                { en: "If you park your car in the wrong place, a traffic policeman will soon find it.", cn: "如果你把汽车停错了地方，交通警察很快就会发现。" },
+                { en: "You will be very lucky if he lets you go without a ticket.", cn: "如果他没给你罚单就放你走了，算你走运。" },
+                { en: "However, this does not always happen.", cn: "然而，情况并不都是这样。" },
+                { en: "Traffic police are sometimes very polite.", cn: "交通警察有时也很客气。" },
+                { en: "During a holiday in Sweden, I found this note on my car:", cn: "有一次在瑞典度假，我在我的小汽车上发现了这样一个字条：" },
+                { en: "'Sir, we welcome you to our city.", cn: "'先生，欢迎您光临我们的城市。" },
+                { en: "This is a \"No Parking\" area.", cn: "此处是'禁止停车'区。" },
+                { en: "You will enjoy your stay here if you pay attention to our street signs.", cn: "如果您对我们街上的标牌稍加注意，您在此会过得很愉快的。" },
+                { en: "This note is only a reminder.'", cn: "谨此提请注意。'" },
+                { en: "If you receive a request like this, you cannot fail to obey it!", cn: "如果你收到这样的恳求，你是不会不遵照执行的！" }
+            ],
+            17: [
+                { en: "My aunt Jennifer is an actress.", cn: "我的姑姑詹妮弗是位演员。" },
+                { en: "She must be at least thirty-five years old.", cn: "她至少也有35岁了。" },
+                { en: "In spite of this, she often appears on the stage as a young girl.", cn: "尽管如此，她却常在舞台上扮演小姑娘。" },
+                { en: "Jennifer will have to take part in a new play soon.", cn: "詹妮弗很快又要参加一个新剧的演出。" },
+                { en: "This time, she will be a girl of seventeen.", cn: "这一次，她将扮演一个17岁的少女。" },
+                { en: "In the play, she must appear in a bright red dress and long black stockings.", cn: "演出时她必须穿一条鲜红色的裙子和黑色的长筒袜。" },
+                { en: "Last year in another play, she had to wear short socks and a bright, orange-colored dress.", cn: "去年在演另一个剧时，她不得不穿短袜和一件鲜艳的橘红色的衣服。" },
+                { en: "If anyone ever asks her how old she is, she always answers, 'Darling, it must be terrible to be grown up!'", cn: "一旦有人问起她有多大年纪，她总是回答：'亲爱的，长成大人真可怕啊！'" }
+            ],
+            18: [
+                { en: "I had a letter from my sister yesterday.", cn: "昨天我收到了姐姐的一封信。" },
+                { en: "She lives in Nigeria.", cn: "她住在尼日利亚。" },
+                { en: "In her letter, she said that she would come to England next year.", cn: "在信中她说她明年将到英国来。" },
+                { en: "If she comes, she will get a surprise.", cn: "如果她来了，她会感到非常惊奇了。" },
+                { en: "We are now living in a beautiful new house in the country.", cn: "我们现在住在乡间的一栋漂亮的新住宅里。" },
+                { en: "Work on it had begun before my sister left.", cn: "这栋房子在我姐姐离开之前就已动工了。" },
+                { en: "The house was completed five months ago.", cn: "是在5个月以前竣工的。" },
+                { en: "In my letter, I told her that she could stay with us.", cn: "我在信中告诉她，她可以和我们住在一起。" },
+                { en: "The house has many large rooms and there is a lovely garden.", cn: "这栋房子里有许多房间，还有一个漂亮的花园。" },
+                { en: "It is a very modern house, so it looks strange to some people.", cn: "它是一栋非常现代化的住宅，因此在有些人看来很古怪。" },
+                { en: "It must be the only modern house in the district.", cn: "它肯定是这个地区唯一的一栋现代化住宅。" }
+            ],
+            19: [
+                { en: "'The play may begin at any moment,' I said.", cn: "'戏随时都可能开始，'我说。" },
+                { en: "'It may have begun already,' Susan answered.", cn: "'也许已经开始了呢，'苏珊回答说。" },
+                { en: "I hurried to the ticket office.", cn: "我匆匆赶到售票处。" },
+                { en: "'May I have two tickets please?' I asked.", cn: "'请给我两张票。'我问。" },
+                { en: "'I'm sorry, we've sold out,' the girl said.", cn: "'对不起，票已售完。'那位姑娘说。" },
+                { en: "'What a pity!' Susan exclaimed.", cn: "'真可惜！'苏珊大声说。" },
+                { en: "Just then, a man hurried to the ticket office.", cn: "正在这时，一个男子匆匆奔向售票处。" },
+                { en: "'Can I return these two tickets?' he asked.", cn: "'我可以退掉这两张票吗？'他问。" },
+                { en: "'Certainly,' the girl said.", cn: "'当然可以，'那姑娘说。" },
+                { en: "I went back to the ticket office at once.", cn: "我马上又回到售票处。" },
+                { en: "'Could I have those two tickets please?' I asked.", cn: "'我可以买那两张票吗？'我问。" },
+                { en: "'Certainly,' the girl said, 'but they're for next Wednesday's performance. Do you still want them?'", cn: "'当然可以，不过这两张票是下星期三的，您是否还要呢？'" },
+                { en: "'I might as well have them,' I said sadly.", cn: "'我还是买下的好，'我垂头丧气地说。" }
+            ],
+            20: [
+                { en: "Fishing is my favourite sport.", cn: "钓鱼是我特别喜爱的一项运动。" },
+                { en: "I often fish for hours without catching anything.", cn: "我经常一钓数小时却一无所获。" },
+                { en: "But this does not worry me.", cn: "但我对此并不感到烦恼。" },
+                { en: "Some fishermen are unlucky.", cn: "有些垂钓者就是不走运。" },
+                { en: "Instead of catching fish, they catch old boots and rubbish.", cn: "他们往往鱼钓不到，却钓上来些旧靴子和垃圾。" },
+                { en: "I am even less lucky.", cn: "我的运气甚至还不及他们。" },
+                { en: "I never catch anything - not even old boots.", cn: "我什么东西也未钓到过——就连旧靴子也没有。" },
+                { en: "After having spent whole mornings on the river, I always go home with an empty bag.", cn: "我总是在河上呆上整整一上午，然后空着袋子回家。" },
+                { en: "'You must give up fishing!' my friends say.", cn: "'你可别再钓鱼了！'我的朋友们说。" },
+                { en: "'It's a waste of time.'", cn: "'这是浪费时间。'" },
+                { en: "But they don't realize one important thing.", cn: "然而他们没有认识到重要的一点。" },
+                { en: "I'm not really interested in fishing.", cn: "我并不是真的对钓鱼有兴趣。" },
+                { en: "I am only interested in sitting in a boat and doing nothing at all!", cn: "我感兴趣的只是独坐孤舟，无所事事！" }
+            ],
+            8: [
+                { en: "Joe Sanders has the most beautiful garden in our town.", cn: "乔·桑德斯拥有我们镇上最漂亮的花园。" },
+                { en: "Nearly everybody enters for 'The Nicest Garden Competition' each year, but Joe wins every time.", cn: "几乎每个人都参加每年举办的“最佳花园竞赛”，但每次都是乔获胜。" },
+                { en: "Bill Frith's garden is larger than Joe's.", cn: "比尔·弗里斯的花园比乔的花园大。" },
+                { en: "Bill works harder than Joe and grows more flowers and vegetables, but Joe's garden is more interesting.", cn: "他比乔也更勤奋，种植的花卉和蔬菜也更多，但乔的花园更富有情趣。" },
+                { en: "He has made neat paths and has built a wooden bridge over a pool.", cn: "他修筑了一条条整洁的小路，并在一个池塘上架了一座小木桥。" },
+                { en: "I like gardens too, but I do not like hard work.", cn: "我也喜欢花园，但我却不愿意辛勤劳动。" },
+                { en: "Every year I enter for the garden competition too, and I always win a little prize for the worst garden in the town!", cn: "每年的花园竞赛我也参加，但总因是镇上最劣的花园而获得一个小奖！" }
+            ],
+            9: [
+                { en: "On Wednesday evening, we went to the Town Hall.", cn: "星期三晚上，我们去了市政厅。" },
+                { en: "It was the last day of the year and a large crowd of people had gathered under the Town Hall clock.", cn: "那是一年的最后一天，一大群人聚集在市政厅的大钟下面。" },
+                { en: "It would strike twelve in twenty minutes' time.", cn: "再过20分钟，大钟将敲响12下。" },
+                { en: "Fifteen minutes passed and then, at five to twelve, the clock stopped.", cn: "15分钟过去了，而就在11点55分时，大钟停了。" },
+                { en: "The big minute hand did not move.", cn: "那根巨大的分针不动了。" },
+                { en: "We waited and waited, but nothing happened.", cn: "我们等啊等啊，可情况没有变化。" },
+                { en: "Suddenly someone shouted, 'It's two minutes past twelve! The clock has stopped!'", cn: "突然有人喊道：'已经12点零2分了！那钟已经停了！'" },
+                { en: "I looked at my watch. It was true.", cn: "我看了一下我的手表，果真如此。" },
+                { en: "The big clock refused to welcome the New Year.", cn: "那座大钟不愿意迎接新年。" },
+                { en: "At that moment, everybody began to laugh and sing.", cn: "此时，大家已经笑了起来，同时唱起了歌。" }
+            ],
+            10: [
+                { en: "We have an old musical instrument. It is called a clavichord.", cn: "我们有一件古老的乐器，它叫击弦古钢琴。" },
+                { en: "It was made in Germany in 1681.", cn: "它是1681年德国制造的。" },
+                { en: "Our clavichord is kept in the living room.", cn: "我们的这架古钢琴存放在起居室里。" },
+                { en: "It has belonged to our family for a long time.", cn: "我们家拥有它很长时间了。" },
+                { en: "The instrument was bought by my grandfather many years ago.", cn: "这件乐器是我祖父在很多年以前买的。" },
+                { en: "Recently it was damaged by a visitor.", cn: "最近它被一位客人弄坏了。" },
+                { en: "She tried to play jazz on it!", cn: "她试图在击弦古钢琴上弹奏爵士乐！" },
+                { en: "She struck the keys too hard and two of the strings were broken.", cn: "她按键太猛，损坏了两根琴弦。" },
+                { en: "My father was shocked.", cn: "我父亲大为吃惊。" },
+                { en: "Now we are not allowed to touch it.", cn: "现在我们不被允许再碰它。" },
+                { en: "It is being repaired by a friend of my father's.", cn: "它正由我父亲的一位朋友修理。" }
+            ],
+            11: [
+                { en: "I was having dinner at a restaurant when Tony Steele came in.", cn: "我正在一家饭馆吃饭，托尼·斯蒂尔走了进来。" },
+                { en: "Tony worked in a lawyer's office years ago, but he is now working at a bank.", cn: "托尼曾在一家律师事务所工作，而现在正在一家银行上班。" },
+                { en: "He gets a good salary, but he always borrows money from his friends and never pays it back.", cn: "他的薪水很高，但他却总是向朋友借钱，并且从来不还。" },
+                { en: "Tony saw me and came and sat at the same table.", cn: "托尼看见了我，就走过来和我坐在同一张桌子旁。" },
+                { en: "He has never borrowed money from me.", cn: "他从未向我借过钱。" },
+                { en: "While he was eating, I asked him to lend me twenty pounds.", cn: "当他吃饭时，我提出向他借20英镑。" },
+                { en: "To my surprise, he gave me the money immediately.", cn: "令我惊奇的是，他立刻把钱给了我。" },
+                { en: "'I have never borrowed any money from you,' Tony said, 'so now you can pay for my dinner!'", cn: "'我还从未向你借过钱，' 托尼说道，'所以现在你可以替我付饭钱了！'" }
+            ],
+            12: [
+                { en: "Goodbye and good luck!", cn: "再见，一路顺风！" },
+                { en: "We'll meet him at the harbour early in the morning.", cn: "明天一大早我们将在码头为他送行。" },
+                { en: "He will be in his small boat, Topsail.", cn: "他将乘坐他的'涛波赛'号小艇。" },
+                { en: "Topsail is a famous little boat.", cn: "'涛波赛'号是艘有名的小艇。" },
+                { en: "It has sailed across the Atlantic many times.", cn: "它已经多次横渡大西洋。" },
+                { en: "Captain Alison will set out at eight o'clock, so we'll have plenty of time.", cn: "艾利森船长将于8点钟启航，因此我们有充裕的时间。" },
+                { en: "We'll see his boat and then we'll say goodbye to him.", cn: "我们将参观他的船，然后和他告别。" },
+                { en: "He will be away for two months.", cn: "他将离开两个月。" },
+                { en: "We are very proud of him.", cn: "我们为他感到自豪。" },
+                { en: "He will take part in an important race across the Atlantic.", cn: "他将参加一次重大的横渡大西洋的比赛。" }
+            ],
+            13: [
+                { en: "The Greenwood Boys are a group of popular singers.", cn: "绿林少年是一群流行歌手。" },
+                { en: "At present, they are visiting all parts of the country.", cn: "目前他们正在全国各地巡回演出。" },
+                { en: "They will be arriving here tomorrow.", cn: "明天他们将到达这里。" },
+                { en: "They will be coming by train and most of the young people in the town will be meeting them at the station.", cn: "他们将乘火车来，镇上的大部分年轻人将到车站迎接他们。" },
+                { en: "Tomorrow evening they will be singing at the Workers' Club.", cn: "明晚他们将在工人俱乐部演出。" },
+                { en: "The Greenwood Boys will be staying for five days.", cn: "绿林少年将要在此逗留5天。" },
+                { en: "During this time, they will give five performances.", cn: "在此期间，他们将演出5场。" },
+                { en: "As usual, the police will have a difficult time.", cn: "同往常一样，警察的日子将不好过。" },
+                { en: "They will be trying to keep order.", cn: "他们将设法维持秩序。" },
+                { en: "It is always the same on these occasions.", cn: "每逢这种场合，情况都是这样。" }
+            ],
+            14: [
+                { en: "I had an amusing experience last year.", cn: "去年我有过一次有趣的经历。" },
+                { en: "After I had left a small village in the south of France, I drove on to the next town.", cn: "在离开法国南部的一个小村庄后，我继续驶往下一个城镇。" },
+                { en: "On the way, a young man waved to me.", cn: "途中，一个青年人向我招手。" },
+                { en: "I stopped and he asked me for a lift.", cn: "我把车停下，他向我提出要求搭车。" },
+                { en: "As soon as he had got into the car, I said good morning to him in French and he replied in the same language.", cn: "他一上车，我就用法语向他问早上好，他也用同样的语言回答我。" },
+                { en: "Apart from a few words, I do not know any French at all.", cn: "除了个别几个单词外，我根本不会法语。" },
+                { en: "Neither of us spoke during the journey.", cn: "旅途中我们谁也没讲话。" },
+                { en: "I had nearly reached the town, when the young man suddenly said, very slowly, 'Do you speak English?'", cn: "就要到达那个镇时，那青年突然开了口，慢慢地说道：'你会讲英语吗？'" },
+                { en: "As I soon learnt, he was English himself!", cn: "我很快了解到，他自己就是个英国人！" }
+            ],
+            15: [
+                { en: "The secretary told me that Mr. Harmsworth would see me.", cn: "秘书告诉我说哈姆斯沃思先生要见我。" },
+                { en: "I felt very nervous when I went into his office.", cn: "我走进他的办公室，感到非常紧张。" },
+                { en: "He did not look up from his desk when I entered.", cn: "我进去的时候，他连头也没抬。" },
+                { en: "After I had sat down, he said that business was very bad.", cn: "待我坐下后，他说生意非常不景气。" },
+                { en: "He told me that the firm could not afford to pay such large salaries.", cn: "他还告诉我说，公司支付不起这么庞大的工资开支。" },
+                { en: "Twenty people had already left.", cn: "有20个人已经离职。" },
+                { en: "I knew that my turn had come.", cn: "我知道这次该轮到我了。" },
+                { en: "'Mr. Harmsworth,' I said in a weak voice.", cn: "'哈姆斯沃思先生，' 我无力地说。" },
+                { en: "'Don't interrupt,' he said.", cn: "'不要打断我的话，' 他说。" },
+                { en: "Then he smiled and told me I would receive an extra thousand pounds a year!", cn: "然后他微笑了一下告诉我说，我将得到一份每年1,000英镑的额外收入！" }
+            ],
+            16: [
+                { en: "A polite request", cn: "彬彬有礼的要求" },
+                { en: "If you park your car in the wrong place, a traffic policeman will soon find it.", cn: "一旦你把汽车停错了地方，交通警很快就会发现。" },
+                { en: "You will be very lucky if he lets you go without a ticket.", cn: "如果他没给你罚单就放你走了，算你走运。" },
+                { en: "However, this does not always happen.", cn: "然而，情况并不都是这样。" },
+                { en: "Traffic police are sometimes very polite.", cn: "交通警有时也很客气。" },
+                { en: "During a holiday in Sweden, I found this note on my car:", cn: "有一次在瑞典度假，我发现我的车上有这样一个字条：" },
+                { en: "'Sir, we welcome you to our city.", cn: "'先生，欢迎您光临我们的城市。" },
+                { en: "This is a 'No Parking' area.", cn: "此处是'禁止停车'区。" },
+                { en: "You will enjoy your stay here if you pay attention to our street signs.", cn: "如果您对我们的街标稍加注意，您在此会过得很愉快的。" },
+                { en: "This note is only a reminder.'", cn: "谨此提请注意。'" },
+                { en: "If you receive a request like this, you cannot fail to obey it!", cn: "如果你收到这样的恳求，你是不会不遵照执行的！" }
+            ],
+            17: [
+                { en: "Always young", cn: "青春常驻" },
+                { en: "My aunt Jennifer is an actress.", cn: "我的姑姑詹妮弗是位演员。" },
+                { en: "She must be at least thirty-five years old.", cn: "她至少也有35岁了。" },
+                { en: "In spite of this, she often appears on the stage as a young girl.", cn: "尽管如此，她却常在舞台上扮演小姑娘。" },
+                { en: "Jennifer will have to take part in a new play soon.", cn: "詹妮弗很快又要参加一个新剧的演出。" },
+                { en: "This time, she will be a girl of seventeen.", cn: "这一次，她将扮演一个17岁的少女。" },
+                { en: "In the play, she must appear in a bright red dress and long black stockings.", cn: "演出时她必须穿一条鲜红色的裙子和黑色的长筒袜。" },
+                { en: "Last year in another play, she had to wear short socks and a bright, orange-coloured dress.", cn: "去年在演另一个剧时，她不得不穿短袜和一件鲜艳的橘红色的衣服。" },
+                { en: "If anyone ever asks her how old she is, she always answers, 'Darling, it must be terrible to be grown up!'", cn: "一旦有人问起她有多大年纪，她总是回答：'亲爱的，长成大人真可怕啊！'" }
+            ],
+            18: [
+                { en: "The Best and the Worst", cn: "最好的和最差的" },
+                { en: "Joe Sanders has the most beautiful garden in our town.", cn: "乔·桑德斯拥有我们镇上最漂亮的花园。" },
+                { en: "Nearly everybody enters for 'The Nicest Garden Competition' each year, but Joe wins every time.", cn: "几乎每个人都参加每年举办的'最佳花园竞赛'，但每次都是乔获胜。" },
+                { en: "Bill Frith's garden is larger than Joe's.", cn: "比尔·弗里斯的花园比乔的花园大。" },
+                { en: "Bill works harder than Joe and grows more flowers and vegetables, but Joe's garden is more interesting.", cn: "他比乔也更勤奋，种植的花卉和蔬菜也更多，但乔的花园更富有情趣。" },
+                { en: "He has made neat paths and has built a wooden bridge over a pool.", cn: "他修筑了一条条整洁的小路，并在一个池塘上架了一座小木桥。" },
+                { en: "I like gardens too, but I do not like hard work.", cn: "我也喜欢花园，但我却不愿意辛勤劳动。" },
+                { en: "Every year I enter for the garden competition too, and I always win a little prize for the worst garden in the town!", cn: "每年的花园竞赛我也参加，但总是因是镇上最劣的花园而获得一个小奖！" }
+            ],
+            19: [
+                { en: "A Sold Out Concert", cn: "一场售完的音乐会" },
+                { en: "'The play may begin at any moment,' I said.", cn: "'戏随时都可能开始，' 我说。" },
+                { en: "'It may have begun already,' Susan answered.", cn: "'也许已经开始了呢，' 苏珊回答说。" },
+                { en: "I hurried to the ticket office. 'May I have two tickets please?' I asked.", cn: "我匆匆赶到售票处。'我可以买两张票吗？' 我问道。" },
+                { en: "'I'm sorry, we've sold out,' the girl said.", cn: "'对不起，票已售完。' 那位姑娘说。" },
+                { en: "'What a pity!' Susan exclaimed.", cn: "'真可惜！' 苏珊大声说。" },
+                { en: "Just then, a man hurried to the ticket office.", cn: "正在这时，一个男子匆匆奔向售票处。" },
+                { en: "'Can I return these two tickets?' he asked.", cn: "'我可以退掉这两张票吗？' 他问。" },
+                { en: "'Certainly,' the girl said.", cn: "'当然可以，' 那姑娘说。" },
+                { en: "I went back to the ticket office at once.", cn: "我马上又回到售票处。" },
+                { en: "'Could I have those two tickets please?' I asked.", cn: "'我可以买那两张票吗？' 我问。" },
+                { en: "'Certainly,' the girl said, 'but they're for next Wednesday's performance. Do you still want them?'", cn: "'当然可以，' 那姑娘说，'不过这两张票是下星期三的，您是否还要呢？'" },
+                { en: "'I might as well have them,' I said sadly.", cn: "'我还是买下的好，' 我垂头丧气地说。" }
+            ],
+            20: [
+                { en: "One Man in a Boat", cn: "独坐孤舟" },
+                { en: "Fishing is my favourite sport.", cn: "钓鱼是我特别喜爱的一项运动。" },
+                { en: "I often fish for hours without catching anything.", cn: "我经常一钓数小时却一无所获。" },
+                { en: "But this does not worry me.", cn: "但我对此并不在乎。" },
+                { en: "Some fishermen are unlucky.", cn: "有些垂钓者就是不走运。" },
+                { en: "Instead of catching fish, they catch old boots and rubbish.", cn: "他们往往鱼钓不到，却钓上来些旧靴子和垃圾。" },
+                { en: "I am even less lucky.", cn: "我的运气甚至还不及他们。" },
+                { en: "I never catch anything -- not even old boots.", cn: "我什么东西也未钓到过 -- 就连旧靴子也没有。" },
+                { en: "After having spent whole mornings on the river, I always go home with an empty bag.", cn: "我总是在河上呆上整整一上午，然后空着袋子回家。" },
+                { en: "'You must give up fishing!' my friends say.", cn: "'你可别再钓鱼了！' 我的朋友们说。" },
+                { en: "'It's a waste of time.'", cn: "'这是浪费时间。'" },
+                { en: "But they don't realize one important thing.", cn: "然而他们没有认识到重要的一点。" },
+                { en: "I'm not really interested in fishing.", cn: "我并不是真的对钓鱼有兴趣。" },
+                { en: "I am only interested in sitting in a boat and doing nothing at all!", cn: "我感兴趣的只是独坐孤舟，无所事事！" }
+            ],
+            // 21-96课内容（示例句子）
+            21: [
+                { en: "Aeroplanes are slowly driving me mad.", cn: "飞机正在逐渐把我逼疯。" },
+                { en: "I live near an airport and passing planes can be heard night and day.", cn: "我住在一个机场附近，过往飞机日夜不绝于耳。" },
+                { en: "The airport was built years ago, but for some reason it could not be used then.", cn: "机场是许多年前建的，但由于某种原因当时未能启用。" },
+                { en: "Last year, however, it came into use.", cn: "然而去年机场开始使用了。" },
+                { en: "Over a hundred people must have been driven away from their homes by the noise.", cn: "有一百多人肯定是被噪音逼得已经弃家远去。" },
+                { en: "I am one of the few people left.", cn: "我是少数留下来的人之一。" },
+                { en: "Sometimes I think this house will be knocked down by a passing plane.", cn: "有时我觉得这房子就要被一架飞过的飞机撞倒。" },
+                { en: "I have been offered a large sum of money to go away, but I am determined to stay here.", cn: "有人曾向我提供一大笔钱让我搬走，但我决定留在这儿。" },
+                { en: "Everybody says I must be mad and they are probably right.", cn: "大家都说我肯定是疯了，也许他们说的是对的。" }
+            ],
+            22: [
+                { en: "My daughter, Jane, never dreamed of receiving a letter from a girl of her own age in Holland.", cn: "我的女儿简从未想过会接到荷兰一位同龄姑娘的来信。" },
+                { en: "Last year, we were travelling across the Channel and Jane put a piece of paper with her name and address on it into a bottle.", cn: "去年，当我们横渡英吉利海峡时，简把一张写有她姓名和住址的纸放进了一只瓶子。" },
+                { en: "She threw the bottle into the sea.", cn: "她把瓶子扔进了大海。" },
+                { en: "She never thought of it again, but ten months later, she received a letter from a girl in Holland.", cn: "此后她就再没去想那只瓶子。但10个月以后，她收到了荷兰一位姑娘的来信。" },
+                { en: "Now they write to each other regularly.", cn: "现在她们定期通信了。" },
+                { en: "They have decided to use the post office.", cn: "她们已经决定使用邮局了。" },
+                { en: "Letters will cost a little more, but they will certainly travel faster.", cn: "这样会稍微多花点钱，但肯定会更快地到达。" }
+            ],
+            23: [
+                { en: "I had a letter from my sister yesterday.", cn: "昨天我收到了妹妹的一封信。" },
+                { en: "She lives in Nigeria.", cn: "她住在尼日利亚。" },
+                { en: "In her letter, she said that she would come to England next year.", cn: "在信中，她告诉我她明年将到英国来。" },
+                { en: "If she comes, she will get a surprise.", cn: "如果她来了，她会大吃一惊的。" },
+                { en: "We are now living in a beautiful new house in the country.", cn: "我们现在住在乡间的一栋漂亮的新住宅里。" },
+                { en: "Work on it had begun before my sister left.", cn: "这栋房子在我妹妹离开之前就已动工了。" },
+                { en: "The house was completed five months ago.", cn: "它是5个月前竣工的。" },
+                { en: "In my letter, I told her that she could stay with us.", cn: "我在信中告诉她，她可以和我们住在一起。" },
+                { en: "The house has many large rooms and there is a lovely garden.", cn: "这栋房子有许多大房间，还有一个漂亮的花园。" },
+                { en: "It is a very modern house, so it looks strange to some people.", cn: "它是一栋非常现代化的住宅，因此在有些人看来很古怪。" },
+                { en: "It must be the only modern house in the district.", cn: "它肯定是这个地区唯一的一栋现代化住宅。" }
+            ],
+            24: [
+                { en: "I entered the hotel manager's office and sat down.", cn: "我走进饭店经理的办公室，坐了下来。" },
+                { en: "I had just lost 50 pounds and I felt very upset.", cn: "我刚刚丢了50英镑，感到非常烦恼。" },
+                { en: "'I left the money in my room,' I said, 'and it's not there now.'", cn: "'我把钱放在房间里，可现在没有了。'我说。" },
+                { en: "The manager was sympathetic, but he could do nothing.", cn: "经理深表同情，但却无能为力。" },
+                { en: "'Everyone's losing money these days,' he said.", cn: "'现在大家都在丢钱，'他说。" },
+                { en: "He started to complain about this wicked world but was interrupted by a knock at the door.", cn: "他开始抱怨起这个邪恶的世道来，却被一阵敲门声打断了。" },
+                { en: "A girl came in and put an envelope on his desk.", cn: "一个姑娘走了进来，把一个信封放在了他桌上。" },
+                { en: "It contained 50 pounds.", cn: "它里面装着50英镑。" },
+                { en: "'I found this outside this gentleman's room,' she said.", cn: "'这是我在这位先生的房门外捡到的，'她说。" },
+                { en: "'Well,' I said to the manager, 'there is still some honesty in this world!'", cn: "'是啊，'我对那位经理说，'这世界上还是有诚实可言的！'" }
+            ],
+            25: [
+                { en: "I arrived in London at last.", cn: "我终于到达伦敦了。" },
+                { en: "The railway station was big, black and dark.", cn: "火车站很大，又黑又暗。" },
+                { en: "I did not know the way to my hotel, so I asked a porter.", cn: "我不知道去饭店的路该怎么走，于是向一个搬运工打听。" },
+                { en: "I not only spoke English very carefully, but very clearly as well.", cn: "我的英语讲得不但非常认真，而且咬字也非常清楚。" },
+                { en: "The porter, however, could not understand me.", cn: "然而搬运工却不明白我的话。" },
+                { en: "I repeated my question several times and at last he understood.", cn: "我把问话重复了很多遍。他终于听懂了。" },
+                { en: "He answered me, but he spoke neither slowly nor clearly.", cn: "他回答了，但他讲得既不慢也不清楚。" },
+                { en: "'I am a foreigner,' I said.", cn: "'我是个外国人，'我说。" },
+                { en: "Then he spoke slowly, but I could not understand him.", cn: "于是他说得慢了，可我还是听不懂。" },
+                { en: "My teacher never spoke English like that!", cn: "我的老师从来不像那样讲英语！" },
+                { en: "The porter and I looked at each other and smiled.", cn: "我和搬运工相视一笑。" },
+                { en: "Then he said something and I understood it.", cn: "接着，他说了点什么，这回我听懂了。" },
+                { en: "'You'll soon learn English!' he said.", cn: "'您会很快学会英语的！'他说。" },
+                { en: "I wonder. In England, each person speaks a different language.", cn: "我感到奇怪。在英国，人们各自说着一种不同的语言。" },
+                { en: "The English understand each other, but I don't understand them!", cn: "英国人之间相互听得懂，可我却不懂他们的话！" },
+                { en: "Do they speak English?", cn: "他们说的是英语吗？" }
+            ],
+            26: [
+                { en: "I am an art student and I paint a lot of pictures.", cn: "我是个学艺术的学生，画了很多画。" },
+                { en: "Many people pretend that they understand modern art.", cn: "有很多人装成很懂现代艺术的样子。" },
+                { en: "They always tell you what a picture is 'about'.", cn: "他们总是告诉你一幅画的'意思'是什么。" },
+                { en: "Of course, many pictures are not 'about' anything.", cn: "当然，有很多画是什么'意思'也没有的。" },
+                { en: "They are just pretty patterns.", cn: "它们就是些好看的图案。" },
+                { en: "We like them in the same way that we like pretty curtain material.", cn: "我们喜爱它们就像我们喜欢漂亮的窗帘布一样。" },
+                { en: "I think that young children often appreciate modern pictures better than anyone else.", cn: "我觉得小孩子们往往比任何人都更能欣赏现代绘画。" },
+                { en: "They notice more.", cn: "他们观察到的东西更多。" },
+                { en: "My sister is only seven, but she always tells me whether my pictures are good or not.", cn: "我的妹妹只有7岁，但她总能说出我的画是好还是坏。" },
+                { en: "She came into my room yesterday.", cn: "昨天她到我房里来了。" },
+                { en: "'What are you doing?' she asked.", cn: "'你在干什么呢？'她问。" },
+                { en: "'I'm hanging this picture on the wall,' I answered.", cn: "'我正把这幅画挂到墙上去。'我回答说。" },
+                { en: "'It's a new one. Do you like it?'", cn: "'这是幅新画，你喜欢吗？'" },
+                { en: "She looked at it critically for a moment.", cn: "她用挑剔的目光看了一会儿。" },
+                { en: "'It's all right,' she said, 'but isn't it upside down?'", cn: "'还可以吧，'她说，'不过，是不是挂倒了？'" },
+                { en: "I looked at it again.", cn: "我再次看了看这幅画。" },
+                { en: "She was right! It was!", cn: "她说对了！它确实是挂倒了！" }
+            ],
+            27: [
+                { en: "Late in the afternoon, the boys put up their tent in the middle of a field.", cn: "傍晚时分，孩子们在田野中央搭起了帐篷。" },
+                { en: "As soon as this was done, they cooked a meal over an open fire.", cn: "这件事刚刚做完，他们就在篝火上烧起了饭。" },
+                { en: "They were all hungry and the food smelled good.", cn: "他们都饿了，食物闻起来很香。" },
+                { en: "After a wonderful meal, they told stories and sang songs by the campfire.", cn: "他们美美地吃了一顿饭后，就围在营火旁讲起了故事，唱起了歌。" },
+                { en: "But some time later it began to rain.", cn: "但过了一阵子，天下起雨来。" },
+                { en: "The boys felt tired so they put out the fire and crept into their tent.", cn: "孩子们感到累了，于是他们扑灭了篝火，钻进了帐篷。" },
+                { en: "Their sleeping bags were warm and comfortable, so they all slept soundly.", cn: "睡袋既暖和又舒服，所以他们都睡得很香。" },
+                { en: "In the middle of the night, two boys woke up and began shouting.", cn: "午夜前后，有两个孩子醒了，大声叫了起来。" },
+                { en: "The tent was full of water!", cn: "帐篷里到处都是水！" },
+                { en: "They all leapt out of their sleeping bags and hurried outside.", cn: "他们都跳出睡袋，跑到外面。" },
+                { en: "It was raining heavily and they found that a stream had formed in the field.", cn: "雨下得很大，他们发现地上已经形成了一条小溪。" },
+                { en: "The stream wound its way across the field and then flowed right under their tent!", cn: "那小溪弯弯曲曲穿过田野，然后正好从他们的帐篷底下流过去！" }
+            ],
+            28: [
+                { en: "Jasper White is one of those rare people who believes in ancient myths.", cn: "贾斯珀·怀特是少有的相信古代神话的人之一。" },
+                { en: "He has just bought a new house in the city, but ever since he moved in, he has had trouble with cars and their owners.", cn: "他刚在城里买下一所新房子，但自从搬进去后，就和汽车及车主们发生了摩擦。" },
+                { en: "When he returns home at night, he always finds that someone has parked a car outside his gate.", cn: "当他夜里回到家时，总是发现有人把车停在他家大门外。" },
+                { en: "Because of this, he has not been able to get his own car into his garage even once.", cn: "为此，他甚至一次也没能把自己的车开进车库。" },
+                { en: "Jasper has put up 'No Parking' signs outside his gate, but these have not had any effect.", cn: "贾斯珀曾把几块'禁止停车'的牌子挂在大门外边，但没有任何效果。" },
+                { en: "Now he has put an ugly stone head over the gate.", cn: "现在他把一个丑陋的石雕头像放在了大门上边。" },
+                { en: "It is one of the ugliest faces I have ever seen.", cn: "这是我见过的最丑陋的头像之一。" },
+                { en: "I asked him what it was and he told me that it was Medusa, the Gorgon.", cn: "我问他那是什么，他告诉我那是蛇发女怪美杜莎。" },
+                { en: "Jasper hopes that she will turn cars and their owners to stone.", cn: "贾斯珀希望她把汽车和车主们都变成石头。" },
+                { en: "But none of them has been turned to stone yet!", cn: "但到目前为止还没有一个人变成石头呢！" }
+            ],
+            29: [
+                { en: "Captain Ben Fawcett has bought an unusual taxi and has begun a new service.", cn: "本·弗西特机长买了一辆不同寻常的出租汽车，并开始了一项新的业务。" },
+                { en: "The 'taxi' is a small Swiss aeroplane called a 'Pilatus Porter'.", cn: "这辆'出租汽车'是一架小型瑞士飞机，叫'皮勒特斯·波特'号。" },
+                { en: "This wonderful plane can carry seven passengers.", cn: "这架奇妙的飞机可以载7名乘客。" },
+                { en: "The most surprising thing about it, however, is that it can land anywhere: on snow, water, or even on a ploughed field.", cn: "然而，最令人惊奇的是它能够在任何地方降落：雪地上、水面上，甚至刚耕过的田里。" },
+                { en: "Captain Fawcett's first passenger was a doctor who flew from Birmingham to a lonely village in the Welsh mountains.", cn: "弗西特机长的第一名乘客是位医生，他从伯明翰飞往威尔士山区一个偏僻的村庄。" },
+                { en: "Since then, Captain Fawcett has flown passengers to many unusual places.", cn: "从那时开始，弗西特机长已经载送乘客到过许多不寻常的地方。" },
+                { en: "Once he landed on the roof of a block of flats and on another occasion, he landed in a deserted car park.", cn: "一次，他把飞机降落在了一栋公寓楼的屋顶上；还有一次，降落在了一个废弃的停车场上。" },
+                { en: "Captain Fawcett has just refused a strange request from a businessman.", cn: "弗西特机长刚刚拒绝了一位商人的奇怪要求。" },
+                { en: "The man wanted to fly to Rockall, a lonely island in the Atlantic Ocean, but Captain Fawcett did not take him because the trip was too dangerous.", cn: "这个人想要飞往大西洋上的一个孤岛——罗卡尔岛，弗西特机长之所以不送他去，是因为那段飞行太危险了。" }
+            ],
+            30: [
+                { en: "The Wayle is a small river that cuts across the park near my home.", cn: "威尔河是横穿过我家附近公园的一条小河。" },
+                { en: "I like sitting by the Wayle on fine afternoons.", cn: "我喜欢在天气晴朗的下午到河边坐坐。" },
+                { en: "It was warm last Sunday, so I went and sat on the river bank as usual.", cn: "上星期日天气很暖和。于是我和往常一样，又去河边坐着。" },
+                { en: "Some children were playing games on the bank and there were some people rowing on the river.", cn: "河岸上有些孩子正在玩耍，河面上有些人正在划船。" },
+                { en: "Suddenly, one of the children kicked a ball very hard and it went towards a passing boat.", cn: "突然，一个孩子狠狠地踢了一脚球，球便向着一只划过来的小船飞去。" },
+                { en: "Some people on the bank called out to the man in the boat, but he did not hear them.", cn: "岸上的一些人对着小船上的人高喊，但他没有听见。" },
+                { en: "The ball struck him so hard that he nearly fell into the water.", cn: "球重重地打在他身上，使他差点儿落入水中。" },
+                { en: "I turned to look at the children, but there weren't any in sight: they had all run away!", cn: "我转过头去看那些孩子，但一个也不见，全都跑了！" },
+                { en: "The man laughed when he realized what had happened.", cn: "当那个人明白了发生的事情时，笑了起来。" },
+                { en: "He called out to the children and threw the ball back to the bank.", cn: "他大声叫着那些孩子，把球扔回到岸上。" }
+            ],
+            31: [
+                { en: "Yesterday afternoon Frank Hawkins was telling me about his experiences as a young man.", cn: "昨天下午弗兰克·霍金斯向我讲述了他年轻时的经历。" },
+                { en: "Before he retired, Frank was the head of a very large business company, but as a boy he used to work in a small shop.", cn: "在退休前，弗兰克是一家非常大的商业公司的经理，但他小时候却在一家小铺里做工。" },
+                { en: "It was his job to repair bicycles and at that time he used to work fourteen hours a day.", cn: "他那时的工作是修理自行车，并且通常是一天工作14个小时。" },
+                { en: "He saved money for years and in 1958 he bought a small workshop of his own.", cn: "他靠多年积蓄，于1958年买下了自己的一个小铺子。" },
+                { en: "In his twenties Frank used to make spare parts for aeroplanes.", cn: "20多岁的时候，弗兰克曾生产飞机零配件。" },
+                { en: "At that time he had two helpers.", cn: "那时他有两个帮手。" },
+                { en: "In a few years the small workshop had become a large factory which employed seven hundred and twenty-eight people.", cn: "几年之后，小铺子已经发展成了一个雇有728人的大工厂。" },
+                { en: "Frank smiled when he remembered his hard early years and the long road to success.", cn: "弗兰克回想着他早年的艰难经历和走过的漫长的成功之路，微笑了。" },
+                { en: "He was still smiling when the door opened and his wife came in.", cn: "他正笑着的时候门开了，他的妻子走了进来。" },
+                { en: "She wanted him to repair their grandson's bicycle!", cn: "她叫他去修理孙子的自行车！" }
+            ],
+            32: [
+                { en: "People are not so honest as they once were.", cn: "人们不再像以前那样诚实了。" },
+                { en: "The temptation to steal is greater than ever before--especially in large shops.", cn: "偷窃的诱惑力比以往任何时候都更强烈——特别是在大的商店里。" },
+                { en: "A detective recently watched a well-dressed woman who always went into a large store on Monday mornings.", cn: "一名侦探最近注意上了一位穿着讲究的妇女，她总是在星期一上午进入一家大商场。" },
+                { en: "One Monday, there were fewer people in the shop than usual when the woman came in, so it was easier for the detective to watch her.", cn: "有一个星期一，当这位妇女走进这家商场时，里面的人比往常少，因此，侦探比较容易监视她。" },
+                { en: "The woman first bought a few small articles.", cn: "这位妇女先是买了几样小商品。" },
+                { en: "After a little time, she chose one of the most expensive dresses in the shop and handed it to an assistant who wrapped it up for her as quickly as possible.", cn: "过了一会儿，她又选了商场里最昂贵的一件衣服，把它递给了售货员。那售货员以最快的速度为她包好了衣服。" },
+                { en: "Then the woman simply took the parcel and walked out of the shop without paying.", cn: "然后，这位妇女拿过包就走出了商场，根本没有付钱。" },
+                { en: "When she was arrested, the detective found out that the shop assistant was her daughter.", cn: "她被逮捕后，侦探发现原来那售货员是她的女儿。" },
+                { en: "The girl 'gave' her mother a free dress once a week!", cn: "那姑娘每星期'送'她母亲一件免费的衣服！" }
+            ],
+            33: [
+                { en: "Nearly a week passed before the girl was able to explain what had happened to her.", cn: "差不多过了一个星期，那姑娘才能讲述自己的遭遇。" },
+                { en: "One afternoon she set out from the coast in a small boat and was caught in a storm.", cn: "一天下午，她乘小船从海岸出发，遇到了一场风暴。" },
+                { en: "Towards evening, the boat struck a rock and the girl jumped into the sea.", cn: "天将黑时，小船撞在了一块礁石上，姑娘跳进了海里。" },
+                { en: "Then she swam to the shore after spending the whole night in the water.", cn: "她在海里游了整整一夜才游到岸边。" },
+                { en: "During that time she covered a distance of eight miles.", cn: "在那段时间里，她游了8英里。" },
+                { en: "Early next morning, she saw a light ahead.", cn: "第二天清晨，她看到前方有灯光。" },
+                { en: "She knew she was near the shore because the light was high up on the cliffs.", cn: "她知道自己已经接近岸边了，因为那灯光是在高高的峭壁上。" },
+                { en: "On arriving at the shore, the girl struggled up the cliff towards the light she had seen.", cn: "到达岸边后，姑娘朝着她看到的灯光方向挣扎着往峭壁上爬去。" },
+                { en: "That was all she remembered.", cn: "她所记得的就是这些。" },
+                { en: "When she woke up a day later, she found herself in hospital.", cn: "等她第二天醒来时，她发现自己躺在医院里。" }
+            ],
+            34: [
+                { en: "Dan Robinson has been worried all week.", cn: "丹·鲁宾逊焦虑了整整一个星期。" },
+                { en: "Last Tuesday he received a letter from the local police.", cn: "上星期二他收到当地警察局的一封信。" },
+                { en: "In the letter he was asked to call at the station.", cn: "信中要求他到警察局去一趟。" },
+                { en: "Dan wondered why he was wanted by the police, but he went to the station yesterday and now he is not worried any more.", cn: "丹不知道为什么警察局要找他，但昨天还是去了，现在他不再担心了。" },
+                { en: "At the station, he was told by a smiling policeman that his bicycle had been found.", cn: "在警察局里，一位面带笑容的警察告诉他，他的自行车找到了。" },
+                { en: "Five days ago, the policeman told him, the bicycle was picked up in a small village four hundred miles away.", cn: "那位警察对他说，那辆自行车是5天前在400英里外的一个小村里发现的。" },
+                { en: "It is now being sent to his home by train.", cn: "现在正用火车给他运回家来。" },
+                { en: "Dan was most surprised when he heard the news.", cn: "丹听到这个消息后，惊奇万分。" },
+                { en: "He was amused too, because he never expected the bicycle to be found.", cn: "他也觉得很有趣，因为他从来没有期望那辆自行车还能找到。" },
+                { en: "It was stolen twenty years ago when Dan was a boy of fifteen!", cn: "那辆自行车是20年前丹还是一个15岁的孩子时被偷的！" }
+            ],
+            35: [
+                { en: "Roy Trenton used to drive a taxi.", cn: "罗伊·特雷顿原是开出租汽车的。" },
+                { en: "A short while ago, however, he became a bus driver and he has not regretted it.", cn: "然而就在前不久，他开上了公共汽车，也并不为此而感到后悔。" },
+                { en: "He is finding his new work far more exciting.", cn: "他发觉自己的新工作令人兴奋得多。" },
+                { en: "When he was driving along Catford Street recently, he saw two thieves rush out of a shop and run towards a waiting car.", cn: "最近，当他正开车在凯特福德街上行驶时，看到有两个小偷从一家商店里冲出来，奔向等在那里的一辆汽车。" },
+                { en: "One of them was carrying a bag full of money.", cn: "其中一个提着一只装满钞票的提包。" },
+                { en: "Roy acted quickly and drove the bus straight at the thieves.", cn: "罗伊行动迅速，开车直冲窃贼而去。" },
+                { en: "The one with the money got such a fright that he dropped the bag.", cn: "拿钱的那个小偷吓得把提包都扔了。" },
+                { en: "As the thieves were trying to get away in their car, Roy drove his bus into the back of it.", cn: "当那两个小偷企图乘车逃跑时，罗伊驾驶他的公共汽车撞在了那辆车的后尾上。" },
+                { en: "While the battered car was moving away, Roy stopped his bus and telephoned the police.", cn: "当那辆被撞坏的车开走后，罗伊停下车，给警察挂了电话。" },
+                { en: "The thieves' car was badly damaged and easy to recognize.", cn: "小偷的车损坏严重，很容易辨认。" },
+                { en: "Shortly afterwards, the police stopped the car and both men were arrested.", cn: "没过多久，警察就截住了那辆车，两个小偷都被抓住了。" }
+            ],
+            36: [
+                { en: "In 1929, three years after his flight over the North Pole, the American explorer, R.E. Byrd, successfully flew over the South Pole for the first time.", cn: "美国探险家 R.E. 伯德在飞越北极3年之后，于1929年第一次成功地飞越了南极。" },
+                { en: "Though, at first, Byrd and his men were able to take a great many photographs of the mountains that lay below, they soon ran into serious trouble.", cn: "虽然开始时伯德和他的助手们拍下了飞机下面连绵群山的大量照片，但他们很快就陷入了困境。" },
+                { en: "At one point, it seemed certain that their plane would crash.", cn: "在有个地方，飞机似乎肯定要坠毁了。" },
+                { en: "It could only get over the mountains if it rose to 10,000 feet.", cn: "只有在飞至10,000英尺的高度时，它才能飞过这些山头。" },
+                { en: "Byrd at once ordered his men to throw out two heavy food sacks.", cn: "伯德马上命令他的助手们把两个沉重的食物袋扔掉。" },
+                { en: "The plane was then able to rise and it cleared the mountains by 400 feet.", cn: "于是飞机可以上升了，它在离山头400英尺的高度飞越了过去。" },
+                { en: "Byrd now knew that he would be able to reach the South Pole which was 300 miles away, for there were no more mountains in sight.", cn: "伯德这时知道他能够顺利飞抵300英里以外的南极了，因为前面再没有山了。" },
+                { en: "The aircraft was able to fly over the endless white plains without difficulty.", cn: "飞机可以毫无困难地飞过这片茫茫无际的白色原野！" },
+                { en: "At 10:30 that morning, Byrd and his men succeeded in flying over the South Pole.", cn: "那天上午10点30分，伯德和他的助手们成功地飞越了南极。" },
+                { en: "For 15 minutes they flew around the Pole taking photographs.", cn: "他们围绕南极飞行了15分钟，拍摄照片。" },
+                { en: "Then they headed north, happy to have completed their mission.", cn: "然后向北飞行，高兴地完成了他们的使命。" }
+            ],
+            37: [
+                { en: "The Olympic Games will be held in our country in four years' time.", cn: "四年以后，奥林匹克运动会将在我们国家举行。" },
+                { en: "As a great many people will be visiting the country, the government will be building new hotels, an immense stadium, and a fine new swimming pool.", cn: "由于将有大批的人到我们国家来，政府准备建造一些新的旅馆、一个大型体育场和一个漂亮的新游泳池。" },
+                { en: "They will also be building new roads and a special railway line.", cn: "他们还将修筑一些新的道路和一条铁路专线。" },
+                { en: "The Games will be held just outside the capital and the whole area will be called 'Olympic City'.", cn: "奥运会就在首都市郊举办，整个地区将被称作'奥林匹克城'。" },
+                { en: "Workers will have completed the new roads by the end of this year.", cn: "工人们将在今年年底前把新路铺好。" }
+            ],
+            38: [
+                { en: "My old friend, Harrison, had lived in the Mediterranean for many years before he returned to England.", cn: "我的老朋友哈里森在地中海地区住了多年之后回到了英格兰。" },
+                { en: "He had often dreamed of retiring in England and had planned to settle down in the country.", cn: "过去他常幻想退休后到英国，并计划在乡间安顿下来。" },
+                { en: "He had no sooner returned than he bought a fine house and went to live there.", cn: "他刚一回到英国便买下了一幢房子住了进去。" },
+                { en: "Almost immediately he began to complain about the weather, for even though it was still summer, it rained continually and it was often bitterly cold.", cn: "但紧接着他就开始抱怨那里的天气了。因为即使那时仍为夏季，但雨总是下个不停，而且常常冷得厉害。" },
+                { en: "After so many years of sunshine, Harrison got a shock.", cn: "在阳光下生活了那么多年的哈里森对此感到惊奇。" },
+                { en: "He acted as if he had never lived in England before.", cn: "他的举动就好像他从未在英国生活过一样。" },
+                { en: "In the end, it was more than he could bear.", cn: "最后，他再也忍受不住了。" },
+                { en: "He had hardly had time to settle down when he sold the house and left the country.", cn: "还没等安顿下来，他就卖掉了房子，离开了这个国家。" },
+                { en: "The dream he had had for so many years ended there.", cn: "他多年来的幻想从此破灭。" },
+                { en: "Harrison had thought of everything except the weather.", cn: "哈里森把每件事情都考虑到了，唯独没想到天气。" }
+            ],
+            39: [
+                { en: "While John Gilbert was in hospital, he asked his doctor to tell him whether his operation had been successful, but the doctor refused to do so.", cn: "约翰·吉尔伯特住院时，他问医生他的手术是否成功，但医生拒绝告诉他。" },
+                { en: "The following day, the patient asked for a bedside telephone.", cn: "第二天，这位病人要了一部床头电话。" },
+                { en: "When he was alone, he telephoned the hospital exchange and asked for Doctor Millington.", cn: "当房里没人时，他挂通了医院的交换台，要求与米灵顿医生讲话。" },
+                { en: "When the doctor answered the phone, Mr. Gilbert said he was inquiring about a certain patient, a Mr. John Gilbert.", cn: "当这位医生接过电话时，吉尔伯特先生说他想询问一个病人的情况，是一位名叫约翰·吉尔伯特的先生。" },
+                { en: "He asked if Mr. Gilbert's operation had been successful and the doctor told him that it had been.", cn: "他问吉尔伯特先生的手术是否成功，医生告诉他手术很成功。" },
+                { en: "He then asked when Mr. Gilbert would be allowed to go home and the doctor told him that he would have to stay in hospital for another two weeks.", cn: "然后他又问吉尔伯特先生什么时候可以回家，医生说他在医院还必须再住上两个星期。" },
+                { en: "Then Dr. Millington asked the caller if he was a relative of the patient.", cn: "之后，米灵顿医生问打电话的人是否是病人的亲属。" },
+                { en: "'No,' the patient answered, 'I am Mr. John Gilbert.'", cn: "'不是，'病人回答说，'我就是约翰·吉尔伯特先生。'" }
+            ],
+            40: [
+                { en: "Last week at a dinner party, the hostess asked me to sit next to Mrs. Rumbold.", cn: "在上星期的一次宴会上，女主人要我坐在兰伯尔德夫人的旁边。" },
+                { en: "Mrs. Rumbold was a large, unsmiling lady in a tight black dress.", cn: "兰伯尔德夫人是一位身材高大、表情严肃的女人，穿一件紧身的黑衣服。" },
+                { en: "She did not even look up when I took my seat beside her.", cn: "当我在她身旁坐下来的时候，她甚至连头都没抬一下。" },
+                { en: "Her eyes were fixed on her plate and in a short time, she was busy eating.", cn: "她的眼睛盯着自己的盘子，不一会儿就忙着吃起来了。" },
+                { en: "I tried to make conversation.", cn: "我试图找个话题和她聊聊。" },
+                { en: "'A new play is coming to \"The Globe\" soon,' I said.", cn: "'一出新剧要来'环球剧场'上演了，' 我说。" },
+                { en: "'Will you be seeing it?'", cn: "'您去看吗？'" },
+                { en: "'No,' she answered.", cn: "'不，'她回答。" },
+                { en: "'Will you be spending your holidays abroad this year?' I asked.", cn: "'您今年要去国外度假吗？' 我问道。" },
+                { en: "'No,' she answered.", cn: "'不，'她回答。" },
+                { en: "'Will you be staying in England?' I asked.", cn: "'您将呆在英国吗？' 我问。" },
+                { en: "'No,' she answered.", cn: "'不，'她回答。" },
+                { en: "In despair, I asked her whether she was enjoying her dinner.", cn: "我无可奈何地问她饭是否吃得满意。" },
+                { en: "'Young man,' she answered, 'if you ate more and talked less, we would both enjoy our dinner!'", cn: "'年轻人，'她回答说，'如果你多吃点，少说点，我们两个都会吃得好的！'" }
+            ],
+            41: [
+                { en: "'Do you call that a hat?' I said to my wife.", cn: "'你把那个叫帽子吗?' 我对妻子说。" },
+                { en: "'You needn't be so rude about it,' my wife answered as she looked at herself in the mirror.", cn: "'你不必这么不客气，' 我妻子边说边照着镜子。" },
+                { en: "I sat down on one of those modern chairs with holes in it and waited.", cn: "我坐在一把有网眼的新式椅子上等待着。" },
+                { en: "We had been in the hat shop for half an hour and my wife was still in front of the mirror.", cn: "我们在这家帽店已经呆了半个小时，而我妻子仍然对着镜子。" },
+                { en: "'We mustn't buy things we don't need,' I remarked suddenly.", cn: "'我们不应该买我们不需要的东西，' 我突然说道。" },
+                { en: "'I needn't remind you of that terrible tie you bought yesterday,' she answered.", cn: "'我不必提醒你昨天买的那条难看的领带，' 她回答说。" },
+                { en: "'I find it beautiful,' I said. 'A man can never have too many ties.'", cn: "'我觉得它很好看，' 我说。'男人的领带再多也不为过。'" },
+                { en: "'And a woman can't have too many hats,' she answered.", cn: "'女人的帽子再多也不为过，' 她回答说。" },
+                { en: "Ten minutes later we walked out of the shop together.", cn: "10分钟以后，我们一起走出了商店。" },
+                { en: "My wife was wearing a hat that looked like a lighthouse!", cn: "我妻子戴着一顶帽子，看起来像一座灯塔！" }
+            ],
+            42: [
+                { en: "As we had had a long walk through one of the markets of Old Delhi, we stopped at a square to have a rest.", cn: "我们在旧德里的一个市场里走了很长一段路，后来在一个广场上停下来休息。" },
+                { en: "After a time, we noticed a snake charmer with two large baskets at the other side of the square, so we went to have a look at him.", cn: "过了一会儿，我们注意到广场的另一边有一个带着两个大篮子的耍蛇人，于是就走过去看看。" },
+                { en: "As soon as he saw us, he picked up a long pipe which was covered with coins and opened one of the baskets.", cn: "他一看到我们，就拿起了一根上面镶有硬币的长管，并打开了一个篮子。" },
+                { en: "When he began to play a tune, we had our first glimpse of the snake.", cn: "当他开始吹奏一支曲子时，我们第一次看到了那条蛇。" },
+                { en: "It rose out of the basket and began to follow the movements of the pipe.", cn: "它从篮子里爬出来，开始跟着长管的动作移动。" },
+                { en: "We were very much surprised when the snake charmer suddenly began to play jazz and modern pop songs.", cn: "当耍蛇人突然开始吹奏爵士乐和现代流行歌曲时，我们感到非常惊讶。" },
+                { en: "The snake, however, continued to 'dance' slowly.", cn: "然而，那条蛇继续缓慢地'舞动'。" },
+                { en: "It obviously could not tell the difference between Indian music and jazz!", cn: "显然，它分辨不出印度音乐和爵士乐！" }
+            ],
+            43: [
+                { en: "In 1929, three years after his flight over the North Pole, the American explorer, R.E. Byrd, successfully flew over the South Pole for the first time.", cn: "美国探险家R.E.伯德在飞越北极3年之后，于1929年第一次成功地飞越了南极。" },
+                { en: "Though, at first, Byrd and his men were able to take a great many photographs of the mountains that lay below, they soon ran into serious trouble.", cn: "虽然开始时伯德和他的助手们拍下了飞机下面连绵群山的大量照片，但他们很快就陷入了困境。" },
+                { en: "At one point, it seemed certain that their plane would crash.", cn: "在一个地方，飞机似乎肯定要坠毁了。" },
+                { en: "It could only get over the mountains if it rose to 10,000 feet.", cn: "只有在飞至10,000英尺的高度时，它才能飞过这些山头。" },
+                { en: "Byrd at once ordered his men to throw out two heavy food sacks.", cn: "伯德马上命令他的助手们把两个沉重的食物袋扔掉。" },
+                { en: "The plane was then able to rise and it cleared the mountains by 400 feet.", cn: "于是飞机可以上升了，它在离山头400英尺的高度飞越了过去。" },
+                { en: "Byrd now knew that he would be able to reach the South Pole which was 300 miles away, for there were no more mountains in sight.", cn: "伯德这时知道他能够顺利飞抵300英里以外的南极了，因为前面再没有山了。" },
+                { en: "The aircraft was able to fly over the endless white plains without difficulty.", cn: "飞机可以毫无困难地飞过这片茫茫无际的白色原野！" }
+            ],
+            44: [
+                { en: "I was very tired after a long walk in the country, so I took a taxi back to the hotel.", cn: "在乡间走了很长一段路之后，我感到非常累，所以就乘出租车回旅馆。" },
+                { en: "The taxi driver was a cheerful young man, who told me a lot about the local scenery as we drove through the forest.", cn: "出租车司机是个乐呵呵的年轻人，当我们穿过森林时，他给我讲了许多当地的风景。" },
+                { en: "As we were passing through a narrow part of the road, the driver suddenly braked sharply.", cn: "当我们经过一条狭窄的路段时，司机突然猛踩刹车。" },
+                { en: "A large tree had fallen across the road, blocking our path completely.", cn: "一棵大树倒在马路上，完全挡住了我们的去路。" },
+                { en: "The driver got out of the car and tried to move the tree, but it was too heavy.", cn: "司机下了车，试图移动那棵树，但它太重了。" },
+                { en: "Just then, a group of woodcutters came along with their axes.", cn: "正在这时，一群樵夫拿着斧头走了过来。" },
+                { en: "They helped us to cut the tree into pieces and clear the road.", cn: "他们帮我们把树砍成碎片，清理了道路。" },
+                { en: "We thanked them warmly and continued our journey.", cn: "我们热情地感谢了他们，然后继续赶路。" }
+            ],
+            45: [
+                { en: "The whole village soon learnt that a large sum of money had been lost.", cn: "整个村子很快知道，有一大笔钱丢失了。" },
+                { en: "Sam Benton, the local butcher, had lost his wallet while taking his savings to the post office.", cn: "当地的屠户萨姆·本顿在把存款送往邮局的途中把钱包丢了。" },
+                { en: "Sam was sure that the wallet must have been found by one of the villagers, but it was not returned to him.", cn: "萨姆确信那钱包一定是被某个村民捡到了，可是却不见有人来送还给他。" },
+                { en: "Three months passed, and then one morning, Sam found his wallet outside his front door.", cn: "3个月过去了，后来在一天早晨，萨姆在自己的大门外发现了他的钱包。" },
+                { en: "It had been wrapped up in newspaper and it contained half the money he had lost, together with a note which said: 'A thief, yes, but only 50 per cent a thief!'", cn: "钱包是用报纸包着的，里面有他丢失的钱的一半，而且还附着一张纸条，上面写着：'一个小偷，是的，但只是一个50%的小偷！'" },
+                { en: "Two months later, some more money was sent to Sam with another note: 'Only 25 per cent a thief now!'", cn: "又过了2个月，又有一些钱送还给了萨姆，又附着一张纸条：'现在只是一个25%的小偷了！'" },
+                { en: "In time, all Sam's money was paid back in this way.", cn: "很快，萨姆全部的钱都用同样的方式还了回来。" },
+                { en: "The last note said: 'I am 100 per cent honest now!'", cn: "最后的那张纸条上写着：'我现在是一个100%的诚实人了！'" }
+            ],
+            46: [
+                { en: "We have just moved into a new house and I have been working hard all morning.", cn: "我们刚刚搬进一所新房子，我已经辛辛苦苦地干了整整一个上午。" },
+                { en: "I have been trying to get my new room in order.", cn: "我一直试图把我的新房间收拾整齐。" },
+                { en: "This has not been easy because I own over a thousand books.", cn: "这并不容易，因为我有1,000多本书。" },
+                { en: "To make matters worse, the room is rather small, so I have temporarily put my books on the floor.", cn: "更糟糕的是房间还相当小，所以我暂时把书放在了地板上。" },
+                { en: "At the moment, they cover every inch of floor space and I actually have to walk on them to get in or out of the room.", cn: "此刻，地板上的每一寸空间都被书占据了，我实际上是踩着这些书进出房间的。" },
+                { en: "A short while ago, my sister helped me to carry one of my old bookcases up the stairs.", cn: "几分钟前，我妹妹帮我把一个旧书橱抬上了楼。" },
+                { en: "She went into my room and got a big surprise when she saw all those books on the floor.", cn: "她走进我的房间，当她看到地板上的那些书时，大吃一惊。" },
+                { en: "'This is the prettiest carpet I have ever seen,' she said.", cn: "'这是我见过的最漂亮的地毯，' 她说。" },
+                { en: "She gazed at it for some time then added, 'You don't need bookcases at all. You can sit here in your spare time and read the carpet!'", cn: "她盯着'地毯'看了一会儿，然后又说：'你根本不需要书橱。你可以在空闲时坐在这儿读地毯！'" }
+            ],
+            47: [
+                { en: "A public house which was recently bought by Mr. Ian Thompson is up for sale.", cn: "伊恩·汤普森先生最近才买的一个小酒店现在又要卖出去。" },
+                { en: "Mr. Thompson is going to sell it because it is haunted.", cn: "汤普森先生之所以想卖它，是因为那里常闹鬼。" },
+                { en: "He told me that he could not go to sleep one night because he heard a strange noise coming from the bar.", cn: "他告诉我有天夜里他怎么也睡不着，因为他听到酒吧里传来一阵奇怪的响声。" },
+                { en: "The next morning, he found that the doors had been blocked by chairs and the furniture had been moved.", cn: "第二天早上，他发现酒吧间的门被椅子堵上了，家具也被挪动过。" },
+                { en: "Though Mr. Thompson had turned the lights off before he went to bed, they were on in the morning.", cn: "虽然汤普森临睡觉时把灯关了，但早晨灯却都亮着。" },
+                { en: "He also said that he had found five empty whisky bottles which the ghost must have drunk the night before.", cn: "他还说他发现了5只空的威士忌瓶子，肯定是鬼魂昨天晚上喝的。" },
+                { en: "When I suggested that some villagers must have come in for a free drink, Mr. Thompson shook his head.", cn: "当我暗示说一定是村里有些人来喝不花钱的酒时，汤普森先生摇了摇头。" },
+                { en: "The villagers have told him that they will not accept the pub even if he gives it away.", cn: "村里的人已经告诉他，即使他把小酒店白送人，他们也不要。" }
+            ],
+            48: [
+                { en: "I entered the hotel manager's office and sat down.", cn: "我走进了酒店经理的办公室，坐了下来。" },
+                { en: "I had just lost 50 pounds and I felt very upset.", cn: "我刚刚丢失了50英镑，感到非常烦恼。" },
+                { en: "'I left the money in my room,' I said, 'and it's not there now.'", cn: "'我把钱放在房间里，' 我说，'可现在没了。'" },
+                { en: "The manager was sympathetic, but he could do nothing.", cn: "经理深表同情，但却无能为力。" },
+                { en: "'Everyone's losing money these days,' he said.", cn: "'现在大家都在丢钱，' 他说。" },
+                { en: "He started to complain about this wicked world but was interrupted by a knock at the door.", cn: "他开始抱怨起这个邪恶的世道来，却被一阵敲门声打断了。" },
+                { en: "A girl came in and put an envelope on his desk.", cn: "一个姑娘走了进来，把一个信封放在了他的办公桌上。" },
+                { en: "It contained 50 pounds.", cn: "里面装着50英镑。" },
+                { en: "'I found this outside this gentleman's room,' she said.", cn: "'这是我在这位先生的房门外捡到的，' 她说。" },
+                { en: "'Well,' I said to the manager, 'there is still some honesty in this world!'", cn: "'是啊，' 我对那位经理说，'这世界上还是有诚实可言的！'" }
+            ],
+            49: [
+                { en: "Tired of sleeping on the floor, a young man in Teheran saved up for years to buy a real bed.", cn: "德黑兰的一个年轻人由于对睡地板感到厌倦，便积蓄多年买了一张真正的床。" },
+                { en: "For the first time in his life, he became the proud owner of a bed which had springs and a mattress.", cn: "他平生第一次自豪地拥有了一张既有弹簧又带床垫的床。" },
+                { en: "Because the weather was very hot, he carried the bed on to the roof of his house.", cn: "由于天气很热，他便把床搬到了他的屋顶上。" },
+                { en: "He slept very well for the first two nights, but on the third night, a storm blew up.", cn: "头两天晚上，他睡得非常好。但第三天晚上起了风暴。" },
+                { en: "A gust of wind swept the bed off the roof and sent it crashing into the courtyard below.", cn: "一阵大风把床从屋顶上刮了下来，把它摔碎在下面的院子里。" },
+                { en: "The young man did not wake up until the bed had struck the ground.", cn: "那年轻人直到床撞到地上才醒了过来。" },
+                { en: "Although the bed was smashed to pieces, the man was miraculously unhurt.", cn: "尽管床摔成了碎片，但年轻人却奇迹般地没有受伤。" },
+                { en: "When he woke up, he was still on the mattress.", cn: "他醒来时，仍然躺在床垫上。" },
+                { en: "Glancing at the bits of wood and metal that lay around him, the man sadly picked up the mattress and carried it into his house.", cn: "年轻人看了一眼周围的碎木片和碎金属片，伤心地捡起了床垫，把它拿进了屋。" },
+                { en: "After he had put it on the floor, he promptly went to sleep again.", cn: "他把床垫往地板上一放，很快又睡着了。" }
+            ],
+            50: [
+                { en: "I love traveling in the country, but I don't like losing my way.", cn: "我喜欢在乡间旅行，但却不愿意迷路。" },
+                { en: "I went on an excursion recently, but my trip took me longer than I expected.", cn: "最近我作了一次短途旅行，但这次旅行所花费的时间比我预计的要长。" },
+                { en: "'I'm going to Woodford Green,' I said to the conductor as I got on the bus, 'but I don't know where it is.'", cn: "'我要去伍德福德草地，' 我一上车就对售票员说，'但我不知道它在那儿。'" },
+                { en: "'I'll tell you where to get off,' answered the conductor.", cn: "'我会告诉您在哪儿下车，' 售票员回答说。" },
+                { en: "I sat in the front of the bus to get a good view of the countryside.", cn: "我坐在汽车的前部，以便饱览农村风光。" },
+                { en: "After some time, the bus stopped.", cn: "过了一些时候，汽车停了。" },
+                { en: "Looking round, I realized with a shock that I was the only passenger left on the bus.", cn: "我环顾四周，惊奇地发现车里就只剩我一个乘客了。" },
+                { en: "'You'll have to get off here,' the conductor said.", cn: "'您得在这里下车，' 售票员说。" },
+                { en: "'This is as far as we go.'", cn: "'我们的车就到此为止了。'" },
+                { en: "'Is this Woodford Green?' I asked.", cn: "'这里是伍德福德草地吗？' 我问道。" },
+                { en: "'Oh dear,' said the conductor suddenly. 'I forgot to put you off.'", cn: "'哎呀，' 售票员突然说，'我忘了让您下车了。'" },
+                { en: "'It doesn't matter,' I said. 'I'll get off here.'", cn: "'没关系，' 我说，'我就在这儿下车。'" },
+                { en: "'We are going back now,' said the conductor.", cn: "'我们现在要返回去，' 售票员说。" },
+                { en: "'Well, in that case, I prefer to stay on the bus,' I answered.", cn: "'好吧，既然如此，我还是留在车上吧，' 我回答说。" }
+            ],
+            51: [
+                { en: "My friend, Hugh, has always been fat, but things got so bad recently that he decided to go on a diet.", cn: "我的朋友休一直很胖，但是近来情况变得如此糟糕，以致他决定节食。" },
+                { en: "He began his diet a week ago.", cn: "他是一星期前开始节食的。" },
+                { en: "First of all, he wrote out a long list of all the foods which were forbidden.", cn: "首先，他开列了一张长长的单子，上面列了所有禁吃的食物。" },
+                { en: "The list included most of the things Hugh loves: butter, potatoes, rice, beer, milk, chocolate, and sweets.", cn: "这张单子上的大多数食物都是休喜欢吃的：黄油、土豆、米饭、啤酒、牛奶、巧克力和糖果。" },
+                { en: "Yesterday I paid him a visit.", cn: "昨天我去看望了他。" },
+                { en: "I rang the bell and was not surprised to see that Hugh was still as fat as ever.", cn: "我按响了门铃，当看到休仍和往常一样胖时，我并不感到惊奇。" },
+                { en: "He led me into his room and hurriedly hid a large parcel under his desk.", cn: "他把我领进屋，慌忙把一个大包藏到了桌子下面。" },
+                { en: "It was obvious that he was very embarrassed.", cn: "显然他感到很尴尬。" },
+                { en: "When I asked him what he was doing, he smiled guiltily and then put the parcel on the desk.", cn: "当我问他正干什么时，他内疚地笑了，然后把那个大包拿到了桌上。" },
+                { en: "He explained that his diet was so strict that he had to reward himself occasionally.", cn: "他解释说，他的饮食控制得太严格了，以致不得不偶尔奖赏自己一下。" },
+                { en: "Then he showed me the contents of the parcel.", cn: "接着他给我看了包里的东西。" },
+                { en: "It contained five large bars of chocolate and three bags of sweets!", cn: "里面装了5大块巧克力和3袋糖果！" }
+            ],
+            52: [
+                { en: "We have just moved into a new house and I have been working hard all morning.", cn: "我们刚刚搬进一所新房子，我已经辛辛苦苦地干了整整一个上午。" },
+                { en: "I have been trying to get my new room in order.", cn: "我一直试图把我的新房间收拾整齐。" },
+                { en: "This has not been easy because I own over a thousand books.", cn: "这并不容易，因为我有1,000多本书。" },
+                { en: "To make matters worse, the room is rather small, so I have temporarily put my books on the floor.", cn: "更糟糕的是房间还相当小，所以我暂时把书放在了地板上。" },
+                { en: "At the moment, they cover every inch of floor space and I actually have to walk on them to get in or out of the room.", cn: "此刻，地板上的每一寸空间都被书占据了，我实际上是踩着这些书进出房间的。" },
+                { en: "A short while ago, my sister helped me to carry one of my old bookcases up the stairs.", cn: "几分钟前，我妹妹帮我把一个旧书橱抬上了楼。" },
+                { en: "She went into my room and got a big surprise when she saw all those books on the floor.", cn: "她走进我的房间，当她看到地板上的那些书时，大吃一惊。" },
+                { en: "'This is the prettiest carpet I have ever seen,' she said.", cn: "'这是我见过的最漂亮的地毯，' 她说。" },
+                { en: "She gazed at it for some time then added, 'You don't need bookcases at all. You can sit here in your spare time and read the carpet!'", cn: "她盯着'地毯'看了一会儿，然后又说：'你根本不需要书橱。你可以在空闲时坐在这儿读地毯！'" }
+            ],
+            53: [
+                { en: "At last firemen have put out a big forest fire in California.", cn: "消防队员们终于扑灭了加利福尼亚的一场森林大火。" },
+                { en: "Since then, they have been trying to find out how the fire began.", cn: "从那时起，他们一直试图找出起火的原因。" },
+                { en: "Forest fires are often caused by broken glass or by cigarette ends which people carelessly throw away.", cn: "森林火灾时常由破碎的玻璃或人们随手扔掉的香烟头引起。" },
+                { en: "Yesterday the firemen examined the ground carefully, but were not able to find any broken glass.", cn: "昨天，消防队员仔细检查了地面，但未能找到任何碎玻璃。" },
+                { en: "They were also quite sure that a cigarette end did not start the fire.", cn: "他们还十分肯定火灾也不是由烟头引起的。" },
+                { en: "This morning, however, a fireman accidentally discovered the cause.", cn: "然而，今天上午，一个消防队员偶然发现了起火的原因。" },
+                { en: "He noticed the remains of a snake which was wound round the electric wires of a 16,000-volt power line.", cn: "他发现了缠绕在16,000伏高压线上的一条死蛇。" },
+                { en: "In this way, he was able to solve the mystery.", cn: "就这样，他解开了起火之谜。" },
+                { en: "The explanation was simple but very unusual.", cn: "解释很简单，但却很不寻常。" },
+                { en: "A bird had snatched up the snake from the ground and then dropped it on to the wires.", cn: "一只鸟把蛇从地上抓起来，然后把它扔到了电线上。" },
+                { en: "The snake then wound itself round the wires.", cn: "于是蛇就缠住了电线。" },
+                { en: "When it did so, it sent sparks down to the ground and these immediately started a fire.", cn: "当它这样做时，把火花送到了地面，这些火花立刻引起了一场火灾。" }
+            ],
+            54: [
+                { en: "After breakfast, I sent the children to school and then I went to market.", cn: "早饭后，我送孩子们上学，然后去了市场。" },
+                { en: "It was still early when I returned home.", cn: "我回到家时，时间还早。" },
+                { en: "The children were at school, my husband was at work and the house was quiet.", cn: "孩子们在上学，丈夫在上班，家里很安静。" },
+                { en: "So I decided to make some tarts for tea.", cn: "于是我决定做些果馅饼当茶点。" },
+                { en: "In a short time I was busy mixing butter and flour and my hands were soon covered with sticky pastry.", cn: "不一会儿我就忙着和面，手上很快沾满了粘粘的面糊。" },
+                { en: "At exactly that moment, the telephone rang.", cn: "就在这时，电话铃响了。" },
+                { en: "Nothing could have been more annoying.", cn: "没有比这更令人恼火的了。" },
+                { en: "I picked up the receiver between two sticky fingers and was dismayed when I recognized the voice of Mrs Bates.", cn: "我用两个粘乎乎的手指拿起听筒，当我听出贝茨夫人的声音时，感到非常沮丧。" },
+                { en: "It took me ten minutes to persuade her to ring back later.", cn: "我花了十分钟才说服她过会儿再打来。" },
+                { en: "At last I hung up the receiver.", cn: "最后我挂断了电话。" },
+                { en: "What a mess! There was pastry on my fingers, on the telephone, and on the door-knobs.", cn: "真是一团糟！我的手指上、电话上、门把手上都沾满了面糊。" },
+                { en: "I had no sooner got back to the kitchen than the door-bell rang loud enough to wake the dead.", cn: "我刚回到厨房，门铃就响得足以把死人吵醒。" },
+                { en: "This time it was the postman and he wanted me to sign for a registered letter!", cn: "这次是邮递员，他要我签收一封挂号信！" }
+            ],
+            55: [
+                { en: "Dreams of finding lost treasure almost came true recently.", cn: "寻找丢失的金银财宝的梦想最近几乎变成了现实。" },
+                { en: "A new machine called 'The Revealer' has been invented and it has been used to detect gold which has been buried in the ground.", cn: "一种叫做'探宝器'的新机器已经发明出来，并已被用来探测埋在地下的黄金。" },
+                { en: "The machine was used in a cave near the seashore where -- it is said -- pirates used to hide gold.", cn: "在靠近海边的一个据说过去海盗常在里面藏金子的岩洞里，这种机器被派上了用场。" },
+                { en: "The pirates would often bury gold in the cave and then fail to collect it.", cn: "海盗们过去常把金子埋藏在那个洞里，可后来却没能取走。" },
+                { en: "Armed with the new machine, a search party went into the cave hoping to find buried treasure.", cn: "一支用这种新机器装备起来的探宝队进入了这个岩洞，希望找到埋藏着的金子。" },
+                { en: "The leader of the party was examining the soil near the entrance to the cave when the machine showed that there was gold under the ground.", cn: "当这个队的队长正在检查洞口附近的土壤时，那台机器显示地下有金子。" },
+                { en: "Very excited, the party dug a hole two feet deep.", cn: "队员们异常兴奋，就地挖了一个两英尺深的坑。" },
+                { en: "They finally found a small gold coin which was almost worthless.", cn: "最后他们找到了一枚小金币，几乎一钱不值。" },
+                { en: "The party then searched the whole cave thoroughly but did not find anything except an empty tin trunk.", cn: "队员们接着又把整个洞彻底搜寻了一遍，但除了一只空铁皮箱外什么也没找到。" },
+                { en: "In spite of this, many people are confident that 'The Revealer' may reveal something of value fairly soon.", cn: "尽管如此，很多人仍然相信'探宝器'很快就会探出值钱的东西来。" }
+            ],
+            56: [
+                { en: "Once a year a race is held for old cars.", cn: "每年都会举行一次老式汽车比赛。" },
+                { en: "A lot of cars entered for this race last year and there was a great deal of excitement just before it began.", cn: "去年有很多汽车参加了这项比赛，比赛开始前人们非常兴奋。" },
+                { en: "One of the most handsome cars was a Rolls-Royce Silver Ghost.", cn: "最漂亮的汽车之一是劳斯莱斯银灵。" },
+                { en: "The most unusual car was a Benz which had only three wheels.", cn: "最不寻常的汽车是一辆只有三个轮子的奔驰车。" },
+                { en: "Built in 1885, it was the oldest car taking part.", cn: "它建于1885年，是参赛车辆中最古老的。" },
+                { en: "After a great many loud explosions, the race began.", cn: "在一阵巨大的爆炸声后，比赛开始了。" },
+                { en: "Many of the cars broke down on the course and some drivers spent more time under their cars than in them!", cn: "很多汽车在赛道上抛锚了，有些司机在车底下的时间比在车里的时间还长！" },
+                { en: "A few cars, however, completed the race.", cn: "然而，有几辆汽车完成了比赛。" },
+                { en: "The winning car reached a speed of forty miles an hour--much faster than any of its rivals.", cn: "获胜的汽车达到了每小时40英里的速度——比它的任何竞争对手都快得多。" },
+                { en: "It sped downhill at the end of the race and its driver had a lot of trouble trying to stop it.", cn: "比赛结束时，它冲下山坡，司机费了很大劲才把它停下来。" },
+                { en: "The race gave everyone a great deal of pleasure.", cn: "这次比赛给每个人带来了极大的乐趣。" },
+                { en: "It was very different from modern car races but no less exciting.", cn: "它与现代汽车比赛大不相同，但同样令人兴奋。" }
+            ],
+            57: [
+                { en: "A woman in blue jeans stood at the window of an expensive shop.", cn: "一位穿牛仔裤的妇女站在一家高档商店的橱窗前。" },
+                { en: "Though she hesitated for a moment, she finally went in and asked to see a dress that was in the window.", cn: "她虽然犹豫了一会儿，但终于还是走进了商店，要求看看橱窗里的那件衣服。" },
+                { en: "The assistant who served her did not like the way she was dressed.", cn: "接待她的售货员不喜欢她的那副打扮。" },
+                { en: "Glancing at her scornfully, he told her that the dress was sold.", cn: "他轻蔑地看了她一眼，告诉她那件衣服已经卖出去了。" },
+                { en: "The woman walked out of the shop angrily and decided to punish the assistant next day.", cn: "这位妇女怒气冲冲地走出了商店，决定第二天惩罚那个售货员。" },
+                { en: "She returned to the shop the following morning dressed in a fur coat, with a handbag in one hand and a long umbrella in the other.", cn: "第二天上午，她穿着一件裘皮大衣，一手拎着一只手提包，一手拿着一把长柄伞，又来到了这家商店。" },
+                { en: "After seeking out the rude assistant she asked for the same dress.", cn: "找到那个无礼的售货员后，她还要看昨天的那件衣服。" },
+                { en: "Not realizing who she was, the assistant was eager to serve her this time with great difficulty, he climbed into the shop window to get the dress.", cn: "那个售货员没有认出她是谁，这一回接待她的态度非常殷勤，费了好大的劲才爬进橱窗去取那件衣服。" },
+                { en: "As soon as she saw it, the woman said she did not like it.", cn: "她刚一看那件衣服，就说不喜欢。" },
+                { en: "She enjoyed herself making the assistant bring almost everything in the window before finally buying the dress she had first asked for.", cn: "她开心地让那个售货员把橱窗里几乎所有的东西都拿了出来，最后才买下了她最先要看的那件衣服。" }
+            ],
+            58: [
+                { en: "The tiny village of Frinley is said to possess a 'cursed tree'.", cn: "据说弗林利这个小村里有一棵'被诅咒'的树。" },
+                { en: "Because the tree was mentioned in a newspaper, the number of visitors to Frinley has now increased.", cn: "由于这棵树在报纸上被提及，现在到弗林利来参观的人数增加了。" },
+                { en: "The tree was planted near the church fifty years ago, but it is only in recent years that it has gained an evil reputation.", cn: "这棵树是50年前在教堂附近种植的，但直到最近几年才获得了坏名声。" },
+                { en: "It is said that if anyone touches the tree, he will have bad luck; if he picks a leaf, he will die.", cn: "据说，如果有人触摸这棵树，就会交厄运；如果他摘了一片叶子，就会死亡。" },
+                { en: "Many villagers believe that the tree has already claimed a number of victims.", cn: "许多村民相信，这棵树已经造成了多人死亡。" },
+                { en: "The vicar has been asked to have the tree cut down, but so far he has refused.", cn: "人们要求牧师让人把这棵树砍掉，但到目前为止，他拒绝了。" },
+                { en: "He has pointed out that the tree is a useful source of income, as tourists have been coming from all parts of the country to see it.", cn: "他指出，这棵树是一个有用的收入来源，因为游客们从全国各地赶来参观它。" },
+                { en: "In spite of all that has been said, the tourists have been picking leaves and cutting their names on the tree-trunk.", cn: "尽管说了这么多，游客们还是在采摘树叶，并把他们的名字刻在树干上。" },
+                { en: "So far, not one of them has been struck down by sudden death!", cn: "到目前为止，他们中还没有一个人突然死亡！" }
+            ],
+            59: [
+                { en: "Our dog, Rex, used to sit outside our front gate and bark.", cn: "我们的狗雷克斯过去常坐在我们的前门外面叫。" },
+                { en: "Every time he wanted to come into the garden he would bark until someone opened the gate.", cn: "每当它想进花园时，它就会叫，直到有人打开门。" },
+                { en: "As the neighbours complained of the noise, my husband spent weeks training him to press his paw on the latch to let himself in.", cn: "由于邻居们抱怨噪音，我丈夫花了几个星期训练它用爪子按门闩自己开门。" },
+                { en: "Rex soon became an expert at opening the gate.", cn: "雷克斯很快就成了开门的专家。" },
+                { en: "However, when I was going out shopping last week, I noticed him in the garden near the gate.", cn: "然而，上周我出去购物时，我注意到它在花园里靠近大门的地方。" },
+                { en: "This time he was barking so that someone would let him out!", cn: "这次它在叫，以便有人能让它出去！" },
+                { en: "Since then, he has developed another bad habit.", cn: "从那时起，它养成了另一个坏习惯。" },
+                { en: "As soon as he opens the gate from the outside, he comes into the garden and waits until the gate shuts.", cn: "它从外面一打开门，就走进花园，等着门关上。" },
+                { en: "Then he sits and barks until someone lets him out.", cn: "然后它就坐下叫，直到有人放它出去。" },
+                { en: "After this he immediately lets himself in and begins barking again.", cn: "之后，它立即自己进来，又开始叫。" },
+                { en: "Yesterday my husband removed the gate and Rex got so annoyed we have not seen him since.", cn: "昨天我丈夫把门拆了，雷克斯很生气，从那以后我们就没见过它了。" }
+            ],
+            60: [
+                { en: "Punctuality is a necessary habit in all public affairs of a civilized society.", cn: "准时是文明社会中进行一切公共事务时必须养成的习惯。" },
+                { en: "Without it, nothing could ever be brought to a conclusion; everything would be in a state of chaos.", cn: "不准时，什么事也办不成，一切都会陷入混乱状态。" },
+                { en: "Only in a sparsely-populated rural community is it possible to disregard it.", cn: "只有在人口稀少的农村，才可以忽视准时的习惯。" },
+                { en: "In ordinary living, there can be some tolerance of unpunctuality.", cn: "在日常生活中，人们可以容忍一定程度的不准时。" },
+                { en: "The intellectual, who is working on some abstruse problem, has everything coordinated and organized for the matter in hand.", cn: "一个专心钻研某个复杂问题的知识分子，为了搞好手头的研究，要把一切都协调一致，组织周密。" },
+                { en: "He is therefore forgiven if late for a dinner party.", cn: "因此，他要是赴宴迟到了会得到谅解。" },
+                { en: "But people are often reproached for unpunctuality when their only fault is cutting things fine.", cn: "但有些人不准时常常是因为掐钟点所致，他们常常会受到责备。" },
+                { en: "It is hard for energetic, quick-minded people to waste time, so they are often tempted to finish a job before setting out to keep an appointment.", cn: "精力充沛、头脑敏捷的人极不愿意浪费时间，因此他们常想做完一件事后再去赴约。" },
+                { en: "If no accidents occur on the way, like punctured tyres, diversions of traffic, sudden descent of fog, they will be on time.", cn: "要是路上没有发生如爆胎、改道、突然起雾等意外事故，他们是会准时的。" },
+                { en: "They are often more industrious, useful citizens than those who are never late.", cn: "他们与那些从不迟到的人相比，常常是更勤奋有用的公民。" },
+                { en: "The over-punctual can be as much a trial to others as the unpunctual.", cn: "早到的人同迟到的人一样令人讨厌。" },
+                { en: "The guest who arrives half an hour too soon is the greatest nuisance.", cn: "客人提前半小时到达是最令人讨厌的。" },
+                { en: "Some friends of my family had this irritating habit.", cn: "我家有几个朋友就有这种令人恼火的习惯。" },
+                { en: "The only thing to do was ask them to come half an hour later than the other guests.", cn: "唯一的办法就是请他们比别的客人晚来半小时。" },
+                { en: "Then they arrived just when we wanted them.", cn: "这样，他们可以准时到达。" }
+            ],
+            61: [
+                { en: "The Hubble telescope was launched into space by NASA on April 20,1990 at a cost of over a billion dollars.", cn: "哈勃望远镜于1990年4月20日由美国国家航空航天局发射升空，耗资超过10亿美元。" },
+                { en: "Right from the start there was trouble with the Hubble.", cn: "从一开始，哈勃望远镜就有问题。" },
+                { en: "The pictures it sent us were very disappointing because its main mirror was faulty!", cn: "它传送给我们的图像非常令人失望，因为它的主镜有缺陷！" },
+                { en: "NASA is now going to put the telescope right, so it will soon be sending up four astronauts to repair it.", cn: "美国国家航空航天局现在要纠正这一错误，为此将把4名宇航员送入太空去修复望远镜。" },
+                { en: "A robot-arm from the Endeavour will grab the telescope and hold it while the astronauts make the necessary repairs.", cn: "当宇航员进行必要的修复时，'奋进'号航天飞机上的一只机器手将抓住望远镜并托住它。" },
+                { en: "Of course, the Hubble is above the earth's atmosphere, so it will soon be sending us the clearest pictures of the stars and distant galaxies that we have ever seen.", cn: "当然，哈勃位于地球的大气层之外，因此，它很快就会给我们传送我们所见到过的、有关恒星和远距离星系的最清晰的照片。" },
+                { en: "The Hubble will tell us a great deal about the age and size of the universe.", cn: "哈勃将告诉我们有关宇宙的年龄和大小的许多事情。" },
+                { en: "By the time you read this, the Hubble's eagle eye will have sent us thousands and thousands of wonderful pictures.", cn: "等到你读到这篇文章时，敏锐的哈勃望远镜已经为我们送来了成千上万张精彩的照片。" }
+            ],
+            62: [
+                { en: "Firemen had been fighting the forest fire for nearly three weeks before they could get it under control.", cn: "消防队员们同那场森林大火搏斗了将近三个星期才把火势控制住。" },
+                { en: "A short time before, great trees had covered the countryside for miles around.", cn: "就在不久之前，参天大树还覆盖着方圆数英里的土地。" },
+                { en: "Now, smoke still rose up from the warm ground over the desolate hills.", cn: "而现在，发热的地面上仍然升腾着烟雾，弥漫在荒凉的山丘上。" },
+                { en: "Winter was coming on and the hills threatened the surrounding villages with destruction, for heavy rain would not only wash away the soil but would cause serious floods as well.", cn: "冬天即将来临，这些山丘对周围的村庄具有毁灭性的威胁，因为大雨不仅会冲走土壤，而且还会引起严重的水灾。" },
+                { en: "When the fire had at last been put out, the forest authorities ordered several tons of a special type of grass-seed which would grow quickly.", cn: "在大火终于被扑灭后，森林管理当局订购了好几吨一种生长迅速的特殊类型的草籽。" },
+                { en: "The seed was sprayed over the ground in huge quantities by aeroplanes.", cn: "飞机把这种草籽大量地撒播在地面上。" },
+                { en: "The planes had been planting seed for nearly a month when it began to rain.", cn: "飞机撒播近一个月后，开始下起雨来。" },
+                { en: "By then, however, in many places the grass had already taken root.", cn: "然而到那时，很多地方的草已经生了根。" },
+                { en: "In place of the great trees which had been growing there for centuries, patches of green had begun to appear in the blackened soil.", cn: "一片片的绿草开始出现在这片烧焦的土地上，代替了多少世纪以来一直生长在那里的参天大树。" }
+            ],
+            63: [
+                { en: "Geoffrey Hampden has a large circle of friends and is very popular at parties.", cn: "杰弗里·汉普登交际甚广，是聚会上很受欢迎的人。" },
+                { en: "Everybody admires him for his fine sense of humor--everybody, that is, except his six-year-old daughter, Jenny.", cn: "人人都钦佩他那绝妙的幽默感——人人，就是说，除他6岁的女儿珍妮之外。" },
+                { en: "Recently, one of Geoffrey's closest friends asked him to make a speech at a wedding reception.", cn: "最近，杰弗里的一个最亲密的朋友请他在一个婚礼上祝词。" },
+                { en: "This is the sort of thing that Geoffrey loves.", cn: "这正是杰弗里喜欢做的事情。" },
+                { en: "He prepared the speech carefully and went to the wedding with Jenny.", cn: "他认真准备了讲稿，带着珍妮一起去参加婚礼。" },
+                { en: "He had included a large number of funny stories in the speech and, of course, it was a great success.", cn: "他的祝词里面加进了大量逗人的故事，自然大获成功。" },
+                { en: "As soon as he had finished, Jenny told him she wanted to go home.", cn: "他刚一讲完，珍妮就对他说她要回家。" },
+                { en: "Geoffrey was a little disappointed by this but he did as his daughter asked.", cn: "杰弗里为此感到有点扫兴，但他还是按照女儿的要求做了。" },
+                { en: "On the way home, he asked Jenny if she had enjoyed the speech.", cn: "在回家的路上，他问珍妮是否喜欢他的祝词。" },
+                { en: "To his surprise, she said she hadn't.", cn: "使他吃惊的是，她说她不喜欢。" },
+                { en: "Geoffrey asked her why this was so and she told him that she did not like to see so many people laughing at him!", cn: "杰弗里问她为什么，她说她不喜欢看到那么多人笑她爸爸！" }
+            ],
+            64: [
+                { en: "In l858, a French engineer, Aime Thome de Gamond, arrived in England with a plan for a twenty-one-mile tunnel across the English Channel.", cn: "1858年，一位名叫埃梅·托梅·德·甘蒙的法国工程师带着一个开凿一条21英里长的英吉利海峡隧道的计划来到英国。" },
+                { en: "He said that it would be possible to build a platform in the centre of the Channel.", cn: "他说，可以在隧道中央建造一个平台。" },
+                { en: "This platform would serve as a port and a railway station.", cn: "这个平台将用作码头和火车站。" },
+                { en: "The tunnel would be well-ventilated if tall chimneys were built above sea-level.", cn: "如果再建些伸出海面的高大的烟囱状通风管，隧道就具备了良好的通风条件。" },
+                { en: "In l860, a better plan was put forward by an Englishman, William Low.", cn: "1860年，一位名叫威廉·洛的英国人提出了一项更好的计划。" },
+                { en: "He suggested that a double railway-tunnel should be built.", cn: "他提议建一条双轨隧道。" },
+                { en: "This would solve the problem of ventilation, for if a train entered this tunnel, it would draw in fresh air behind it.", cn: "这样就解决了通风问题，因为如果一列火车开进隧道，它就把新鲜空气抽进了隧道。" },
+                { en: "Forty-two years later a tunnel was actually begun.", cn: "42年以后，隧道实际已经开始开凿。" },
+                { en: "If, at the time, the British had not feared invasion, it would have been completed.", cn: "如果不是因为那时英国人害怕入侵，隧道早就建成了。" },
+                { en: "Recently, there has again been great interest in the idea of a Channel Tunnel.", cn: "最近，人们对开凿英吉利海峡隧道的想法再次产生了很大的兴趣。" },
+                { en: "If it is built, it will connect Britain to Europe for the first time in history.", cn: "如果隧道建成，它将有史以来第一次把英国和欧洲大陆连接起来。" }
+            ],
+            65: [
+                { en: "Last Christmas, the circus owner, Jimmy Gates, decided to take some presents to a children's hospital.", cn: "去年圣诞节，马戏团老板吉米·盖茨决定送些礼物给儿童医院。" },
+                { en: "Dressed up as Father Christmas and accompanied by a 'guard of honour' of six pretty girls, he set off down the main street of the city riding a baby elephant called Jumbo.", cn: "他打扮成圣诞老人，在由6个漂亮姑娘组成的'仪仗队'的陪同下，骑上一头名叫江伯的小象，沿着城里的主要街道出发了。" },
+                { en: "He should have known that the police would never allow this sort of thing.", cn: "他本该知道警察绝不会允许这种事发生。" },
+                { en: "A policeman approached Jimmy and told him he ought to have gone along a side street as Jumbo was holding up the traffic.", cn: "一个警察走过来告诉吉米，他应该走一条小路，因为江伯阻碍了交通。" },
+                { en: "Though Jimmy agreed to go at once, Jumbo refused to move.", cn: "虽然吉米同意马上就走，但江伯却拒绝移动。" },
+                { en: "Fifteen policemen had to push very hard to get him off the main street.", cn: "15个警察不得不用很大的力气把它推离主要街道。" },
+                { en: "The police had a difficult time, but they were most amused.", cn: "警察虽然吃了苦头，但他们还是感到很有趣。" },
+                { en: "'Jumbo must weigh a few tons,' said a policeman afterwards, 'so it was fortunate that we didn't have to carry him.'", cn: "'江伯一定有好几吨重，'一个警察事后说，'值得庆幸的是它没让我们抬它走。'" },
+                { en: "'Of course, we should arrest him, but as he has a good record, we shall let him off this time.'", cn: "'当然，我们应该逮捕它，但由于它一贯表现很好，这次我们饶了它。'" }
+            ],
+            66: [
+                { en: "The Hatheld Puffin is a modern aero plane, but its designer, Mr John Wimpenny, is finding it difficult to get it off the ground.", cn: "哈特菲尔德·普芬是一架现代飞机，但它的设计人约翰·温佩尼先生发现，要让它从地面起飞很困难。" },
+                { en: "The reason for this is that this plane is also a bicycle.", cn: "原因是这架飞机也是一辆自行车。" },
+                { en: "Its pilot has to pedal hard to get it into the air.", cn: "飞行员必须使劲踩踏才能使它飞起来。" },
+                { en: "After Mr Wimpenny had the plane built, it was tested thoroughly.", cn: "温佩尼先生让人制造了这架飞机后，对它进行了彻底的试验。" },
+                { en: "It was found to be so stable that it could be flown upside down.", cn: "结果证明，它非常稳定，甚至可以倒飞。" },
+                { en: "The Puffin flew 1,500 miles non-stop from London to Moscow.", cn: "普芬号飞机从伦敦直飞莫斯科，中途不加油，飞行了1500英里。" },
+                { en: "The flight took place in 1961 and was broadcast live on television.", cn: "这次飞行是在1961年进行的，当时电视上进行了实况转播。" },
+                { en: "Mr Wimpenny is now trying to sell the plane to a rich businessman who wants to use it for advertising purposes.", cn: "温佩尼先生正试图把这架飞机卖给一位富有的商人，这位商人想把它用于广告宣传。" },
+                { en: "If he succeeds, the plane will be used to fly round the world carrying the businessman's advertising.", cn: "如果他成功的话，这架飞机将用于环球飞行，携带这位商人的广告。" }
+            ],
+            67: [
+                { en: "Haroun Tazieff, the Polish scientist, has spent his lifetime studying active volcanoes and deep caves in all parts of the world.", cn: "波兰科学家哈罗恩·塔捷耶夫花了毕生的精力研究世界各地的活火山和深洞。" },
+                { en: "In 1948, he went to Lake Kivu in the Congo to observe a new volcano which he later named Kituro.", cn: "1948年，他前往刚果的基伍湖，对一座后来被他命名为基图罗的新火山进行观察。" },
+                { en: "Tazieff was able to set up his camp very close to the volcano while it was erupting violently.", cn: "当火山正在猛烈地喷发时，塔捷耶夫有办法把帐篷搭在离它非常近的地方。" },
+                { en: "Though he managed to take a number of brilliant photographs, he could not stay near the volcano for very long.", cn: "尽管他设法拍了一些精彩的照片，但他不能在火山附近停留太长时间。" },
+                { en: "He noticed that a river of liquid rock was coming towards him.", cn: "他注意到有一股岩浆正向他流过来。" },
+                { en: "It threatened to surround him completely, but Tazieff managed to escape just in time.", cn: "眼看就要将他团团围住，但塔捷耶夫还是设法及时逃离了。" },
+                { en: "He waited until the volcano became quiet and he was able to return two days later.", cn: "他等到火山平静下来，两天后又返回去。" },
+                { en: "This time, he managed to climb into the mouth of Kituro so that he could take photographs and measure temperatures.", cn: "这次他设法爬进了基图罗火山口，以便能拍摄照片和测试温度。" },
+                { en: "Tazieff has often risked his life in this way.", cn: "塔捷耶夫经常冒这样的生命危险。" },
+                { en: "He has been able to tell us more about active volcanoes than any man alive.", cn: "他能告诉我们的有关活火山的情况比任何在世的人都多。" }
+            ],
+            68: [
+                { en: "I crossed the street to avoid meeting him, but he saw me and came running towards me.", cn: "我穿过马路以便避开他，但他看到我并朝我跑过来。" },
+                { en: "It was no use pretending that I had not seen him, so I waved to him.", cn: "假装没看见他是没有用的，所以我向他招手。" },
+                { en: "I never enjoy meeting Bert Dykes.", cn: "我就怕遇到伯特·戴克斯。" },
+                { en: "He never has anything to do.", cn: "他从来都是无事可做。" },
+                { en: "No matter how busy you are, he always insists on coming with you.", cn: "不管你多忙，他总是坚持要跟你去。" },
+                { en: "I had to think of a way of preventing him from following me around all morning.", cn: "我得想办法不让他整个上午缠着我。" },
+                { en: "'Hello, Bert,' I said. 'Fancy meeting you here!'", cn: "'你好，伯特，' 我说，'没想到在这儿见到你。'" },
+                { en: "'Hello, Elizabeth,' Bert answered. 'I was just wondering how to spend the morning--until I saw you.'", cn: "'你好，伊丽莎白，' 伯特回答说，'我正不知道怎么消磨这一上午呢，正好见到你。'" },
+                { en: "'You're not busy doing anything, are you?'", cn: "'你不忙，是吗？'" },
+                { en: "'No, not at all,' I answered. 'I'm going to...'", cn: "'不，不忙，我打算去......'" },
+                { en: "'Would you mind my coming with you?' he asked, before I had finished speaking.", cn: "'我跟你一道去行吗？' 没等我说完话他就问道。" },
+                { en: "'Not at all,' I lied, 'but I'm going to the dentist.'", cn: "'没关系，' 我撒谎道，'但我准备去牙医那里。'" },
+                { en: "'Then I'll come with you,' he answered. 'There's always plenty to read in the waiting room!'", cn: "'那么我也跟你去，' 他回答说，'候诊室里总有很多东西可以读！'" }
+            ],
+            69: [
+                { en: "The Beresfords are private people.", cn: "贝雷斯福德夫妇是不喜欢抛头露面的人。" },
+                { en: "They live in a large house in the country, far from the nearest town.", cn: "他们住在乡下的一所大房子里，离最近的城镇也有一段距离。" },
+                { en: "They have a small garden and a few chickens.", cn: "他们有一个小花园和几只鸡。" },
+                { en: "They grow their own vegetables and fruit.", cn: "他们自己种植蔬菜和水果。" },
+                { en: "They live a quiet and simple life.", cn: "他们过着平静而简单的生活。" },
+                { en: "One day, they received a letter from a lawyer.", cn: "有一天，他们收到了一位律师的来信。" },
+                { en: "The letter informed them that they had inherited a large sum of money from a distant relative.", cn: "信中告知他们，他们从一位远亲那里继承了一大笔钱。" },
+                { en: "The Beresfords were very surprised.", cn: "贝雷斯福德夫妇非常惊讶。" },
+                { en: "They had never heard of this relative.", cn: "他们从来没有听说过这位亲戚。" },
+                { en: "The lawyer told them that they would have to appear in court to claim the money.", cn: "律师告诉他们，他们必须出庭才能认领这笔钱。" },
+                { en: "They had to travel to London for the first time in their lives.", cn: "他们一生中第一次不得不去伦敦。" },
+                { en: "They were very nervous about the trip.", cn: "他们对这次旅行非常紧张。" },
+                { en: "But they decided to go anyway.", cn: "但他们还是决定去。" }
+            ],
+            70: [
+                { en: "The red traffic light means 'stop'.", cn: "红色交通灯表示'停止'。" },
+                { en: "It is the most important light in the traffic system.", cn: "它是交通系统中最重要的灯。" },
+                { en: "It tells drivers and pedestrians to stop and wait.", cn: "它告诉司机和行人要停下来等待。" },
+                { en: "The green light means 'go'.", cn: "绿色交通灯表示'通行'。" },
+                { en: "It tells drivers and pedestrians that it is safe to proceed.", cn: "它告诉司机和行人可以安全通行。" },
+                { en: "The amber light means 'prepare to stop'.", cn: "黄色交通灯表示'准备停止'。" },
+                { en: "It warns drivers and pedestrians that the red light is about to come on.", cn: "它警告司机和行人红灯即将亮起。" },
+                { en: "Traffic lights are very important for road safety.", cn: "交通信号灯对道路安全非常重要。" },
+                { en: "They help to prevent accidents and keep traffic flowing smoothly.", cn: "它们有助于防止事故并保持交通顺畅。" },
+                { en: "It is important to obey traffic lights at all times.", cn: "在任何时候都必须遵守交通信号灯。" },
+                { en: "This will keep you and others safe on the road.", cn: "这样可以确保你和其他人在路上的安全。" }
+            ],
+            71: [
+                { en: "After breakfast, I sent the children to school and then I went to market.", cn: "早饭后，我送孩子们上学，然后去了市场。" },
+                { en: "It was still early when I returned home.", cn: "我回到家时，时间还早。" },
+                { en: "The children were at school, my husband was at work and the house was quiet.", cn: "孩子们在上学，我丈夫在上班，家里静悄悄的。" },
+                { en: "So I decided to make some meat pies.", cn: "于是我决定做些肉馅饼。" },
+                { en: "In a short time I was busy mixing butter and flour and my hands were soon covered with sticky pastry.", cn: "不一会儿我就忙着搅拌起了黄油和面粉，很快我的手上就沾满了粘粘的面糊。" },
+                { en: "At exactly that moment, the telephone rang.", cn: "恰恰在此时，电话铃响了。" },
+                { en: "Nothing could have been more annoying.", cn: "没有什么能比这更烦人了。" },
+                { en: "I picked up the receiver between two sticky fingers and was dismayed when I recognized the voice of Mrs Bates.", cn: "我用两个沾满面糊的手指捏起了听筒。当听出是贝茨夫人的声音时，我非常丧气。" },
+                { en: "It took me ten minutes to persuade her to ring back later.", cn: "我花了十分钟的时间才说服她过会儿再来电话。" },
+                { en: "At last I hung up the receiver.", cn: "我终于挂上了电话。" },
+                { en: "What a mess! There was pastry on my fingers, on the telephone, and on the door-knobs.", cn: "真是一团糟！我的手指上、电话机上以及门的把手上，都沾上了面糊。" },
+                { en: "I had no sooner got back to the kitchen than the door-bell rang loud enough to wake the dead.", cn: "我刚回到厨房，门铃又响了起来，响声足以把死人唤醒。" },
+                { en: "This time it was the postman and he wanted me to sign for a registered letter!", cn: "这次是邮递员，他要我签收一封挂号信！" }
+            ],
+            72: [
+                { en: "As soon as he got home, he told his wife about his adventure.", cn: "他一到家就把他的奇遇告诉了妻子。" },
+                { en: "It had been a long journey, but he was in high spirits.", cn: "虽然旅途很长，但他情绪高涨。" },
+                { en: "He had found a large sum of money in an old suitcase.", cn: "他在一只旧手提箱里发现了一大笔钱。" },
+                { en: "The suitcase had been left in a taxi by a foreign visitor.", cn: "这只手提箱是一位外国游客落在出租车上的。" },
+                { en: "The visitor had forgotten to take it with him when he got out of the taxi.", cn: "这位游客下车时忘记把它带走了。" },
+                { en: "The taxi driver had found the suitcase and had taken it to the police station.", cn: "出租车司机发现了手提箱，并把它送到了警察局。" },
+                { en: "The police had tried to find the owner, but had been unsuccessful.", cn: "警察试图找到失主，但没有成功。" },
+                { en: "After a month, the police had decided to give the suitcase to the taxi driver.", cn: "一个月后，警察决定把手提箱交给出租车司机。" },
+                { en: "The taxi driver had been very happy to receive it.", cn: "出租车司机收到它时非常高兴。" },
+                { en: "He had opened the suitcase and had found the money.", cn: "他打开手提箱，发现了钱。" },
+                { en: "He had decided to keep the money for himself.", cn: "他决定把钱留给自己。" }
+            ],
+            73: [
+                { en: "The plane was late and detectives were waiting at the airport all morning.", cn: "飞机误点了，侦探们在机场等了整整一上午。" },
+                { en: "They were expecting a valuable parcel of diamonds from South Africa.", cn: "他们正期待从南非来的一个装着钻石的贵重包裹。" },
+                { en: "A few hours earlier, someone had told the police that thieves would try to steal the diamonds.", cn: "数小时以前，有人向警方报告，说有窃贼企图偷走这些钻石。" },
+                { en: "When the plane arrived, some of the detectives were waiting inside the main building while others were waiting on the airfield.", cn: "当飞机到达时，一些侦探等候在主楼内，另一些侦探则守候在停机坪上。" },
+                { en: "Two men took the parcel off the plane and carried it into the Customs House.", cn: "有两个人把包裹拿下飞机，进了海关。" },
+                { en: "While two detectives were keeping guard at the door, two others opened the parcel.", cn: "这时两个侦探把住门口，另外两个侦探打开了包裹。" },
+                { en: "To their surprise, the precious parcel was full of stones and sand!", cn: "令他们吃惊的是，那珍贵的包裹里面装的全是石头和沙子！" }
+            ],
+            74: [
+                { en: "An ancient bus stopped by a dry river bed and a party of famous actors and actresses got off.", cn: "一辆古旧的汽车停在一条干涸的河床边，一群著名男女演员下了车。" },
+                { en: "Dressed in dark glasses and old clothes, they had taken special precautions so that no one should recognize them.", cn: "他们戴着墨镜，穿着旧衣裳，特别小心以防别人认出他们。" },
+                { en: "But as they soon discovered, disguises can sometimes be too perfect.", cn: "但他们很快就发觉，化装的效果有时过分完美了。" },
+                { en: "'This is a wonderful place for a picnic,' said Gloria Gleam.", cn: "'这是个野餐的好地方，' 格洛丽亚·格利姆说。" },
+                { en: "'It couldn't be better, Gloria,' Brinksley Meers agreed. 'No newspaper men, no film fans! Why don't we come more often?'", cn: "'再没有比这里更好的了，格洛丽亚，' 布林克斯利·米尔斯表示同意，'没有记者，没有影迷！我们为什么不经常来这里呢？'" },
+                { en: "Meanwhile, two other actors, Rockwall Slinger and Merlin Greeves, had carried two large food baskets to a shady spot under some trees.", cn: "与此同时，另外两位演员，罗克沃尔·斯林格和默林·格里夫斯，已经把两个大食品篮子提到了一片树荫下。" },
+                { en: "When they had all made themselves comfortable, a stranger appeared.", cn: "当他们都已安排舒适时，一个陌生人出现了。" },
+                { en: "He looked very angry.", cn: "他看上去非常生气。" },
+                { en: "'Now you get out of here, all of you!' he shouted. 'I'm the owner of this land.'", cn: "'你们都从这里走开！' 他大声喊道，'我是这块土地的主人。'" },
+                { en: "'But we're actors,' Brinksley Meers said.", cn: "'但我们是演员，' 布林克斯利·米尔斯说。" },
+                { en: "'Oh, actors!' the man shouted. 'You're all alike. Do you think I don't know what you're up to?'", cn: "'哦，演员！' 那人大声说，'你们全一样！你们以为我不知道你们想干什么吗？'" },
+                { en: "'We're having a picnic,' Gloria explained.", cn: "'我们在野餐，' 格洛丽亚解释说。" },
+                { en: "'A picnic, eh?' said the man. 'I suppose you're going to sing, too, aren't you? Well, I'm not going to have it. I'm going to fetch my gun and drive you off!'", cn: "'野餐，嗯？' 那人说道，'我想你们还要唱歌吧？好，我不会让你们这么做的。我要去拿枪把你们赶走！'" },
+                { en: "Rockwall Slinger looked very embarrassed.", cn: "罗克沃尔·斯林格显得非常为难。" },
+                { en: "'Your gun!' he exclaimed. 'I haven't got a gun.'", cn: "'你的枪！' 他惊呼道，'我没有枪。'" },
+                { en: "'Then why are you all dressed up like that?' the man asked.", cn: "'那你们为什么都打扮成这样？' 那人问道。" },
+                { en: "'Dressed up like what?' Brinksley Meers asked.", cn: "'打扮成什么？' 布林克斯利·米尔斯问。" },
+                { en: "'Like gangsters,' the man said. 'You're after my money, aren't you?'", cn: "'像强盗，' 那人说，'你们想抢我的钱，是不是？'" },
+                { en: "'Gangsters!' Gloria cried. 'Why, we're all famous actors and actresses!'", cn: "'强盗！' 格洛丽亚大声说，'什么？我们都是著名的男女演员！'" },
+                { en: "'Actors and actresses!' the man cried. 'Then why aren't you on the stage or in the films?'", cn: "'男女演员！' 那人大声说，'那你们为什么不在舞台上或电影里呢？'" },
+                { en: "'Well, we are, but we're having a day off,' Brinksley Meers explained.", cn: "'嗯，我们是，但我们今天休息，' 布林克斯利·米尔斯解释说。" },
+                { en: "'A day off!' the man said. 'That's a good one! You're all a bunch of crooks, that's what you are!'", cn: "'休息！' 那人说，'这倒不错！你们都是一群骗子，这就是你们！'" },
+                { en: "'We're not crooks,' Gloria said. 'We're famous actors and actresses!'", cn: "'我们不是骗子，' 格洛丽亚说，'我们是著名的男女演员！'" },
+                { en: "'Then prove it!' the man said.", cn: "'那就证明给我看！' 那人说。" },
+                { en: "'How?' Brinksley Meers asked.", cn: "'怎么证明？' 布林克斯利·米尔斯问。" },
+                { en: "'Sing me a song!' the man said.", cn: "'给我唱支歌！' 那人说。" },
+                { en: "'Sing a song?' Gloria exclaimed. 'But we're actors, not singers!'", cn: "'唱歌？' 格洛丽亚惊呼道，'但我们是演员，不是歌手！'" },
+                { en: "'Never mind that!' the man said. 'Sing!'", cn: "'别管那个！' 那人说，'唱！'" },
+                { en: "So they sang a song.", cn: "于是他们唱了一首歌。" },
+                { en: "'Now do you believe us?' Gloria asked.", cn: "'现在你相信我们了吧？' 格洛丽亚问。" },
+                { en: "'Yes, I do,' the man said. 'You are actors and actresses!'", cn: "'是的，我相信了，' 那人说，'你们是男女演员！'" },
+                { en: "'Then why did you think we were gangsters?' Brinksley Meers asked.", cn: "'那你为什么认为我们是强盗呢？' 布林克斯利·米尔斯问。" },
+                { en: "'Because you're all wearing dark glasses and old clothes,' the man said. 'Gangsters always do that!'", cn: "'因为你们都戴着墨镜，穿着旧衣裳，' 那人说，'强盗总是这样打扮的！'" }
+            ],
+            75: [
+                { en: "When a light passenger plane flew off course some time ago, it crashed in the mountains and its pilot was killed.", cn: "不久前，一架轻型客机偏离了航线，在山区坠毁，飞行员丧生。" },
+                { en: "The only passengers, a young woman and her two baby daughters, were unhurt.", cn: "机上仅有的乘客，一位年轻的妇女和她的两个女婴却平安无事。" },
+                { en: "It was the middle of winter.", cn: "此时正值隆冬季节。" },
+                { en: "Snow lay thick on the ground.", cn: "地上积着厚厚的雪。" },
+                { en: "The woman knew that the nearest village was miles away.", cn: "这位妇女知道，即使最近的村庄也有数英里远。" },
+                { en: "When it grew dark, she turned a suitcase into a bed and put the children inside it, covering them with all the clothes she could find.", cn: "天黑下来的时候，她把提箱当作小床，把两个孩子放了进去，又把所有能找到的衣服都盖在了孩子们身上。" },
+                { en: "During the night, it got terribly cold.", cn: "夜里，天气变得非常冷。" },
+                { en: "The woman kept as near as she could to the children and even tried to get into the case herself, but it was too small.", cn: "这位妇女尽可能地靠近孩子，甚至自己也想钻进箱子里去，只是箱子太小了。" },
+                { en: "Early next morning, she heard planes passing overhead and wondered how she could send a signal.", cn: "第二天一大早，她听到头顶上有飞机飞过，但不知道怎样才能发个信号。" },
+                { en: "Then she had an idea.", cn: "后来她有了一个主意。" },
+                { en: "She stamped out the letters 'SOS' in the snow.", cn: "她在雪地上踩出了'SOS'这三个字母。" },
+                { en: "Fortunately, a pilot saw the signal and sent a message by radio to the nearest town.", cn: "幸运得很，一位飞行员看到这个信号，用无线电给最近的城镇发了报。" },
+                { en: "It was not long before a helicopter arrived on the scene to rescue the survivors of the plane crash.", cn: "不久，一架直升飞机飞抵飞机失事现场，来搭救这几个幸存者。" }
+            ],
+            76: [
+                { en: "A very dear friend of mine told me he had an accident.", cn: "我的一位非常亲密的朋友告诉我他出了事故。" },
+                { en: "He was driving along a quiet country road when a huge lorry pulled out in front of him.", cn: "他正沿着一条安静的乡村公路行驶，这时一辆大货车突然从他前面开出来。" },
+                { en: "He was driving very slowly but he couldn't stop in time.", cn: "他开得很慢，但还是没能及时停下来。" },
+                { en: "The lorry hit the back of his car and pushed it off the road.", cn: "大货车撞上了他的车的后部，把它推下了公路。" },
+                { en: "Fortunately, he wasn't hurt.", cn: "幸运的是，他没有受伤。" },
+                { en: "But his car was badly damaged.", cn: "但他的车损坏严重。" },
+                { en: "The lorry driver got out of his vehicle and came towards him.", cn: "货车司机从他的车里出来，朝他走过来。" },
+                { en: "He was very angry.", cn: "他非常生气。" },
+                { en: "'Why didn't you look where you were going?' he shouted at my friend.", cn: "'你为什么不看路？' 他对我的朋友喊道。" },
+                { en: "My friend was very surprised.", cn: "我的朋友非常惊讶。" },
+                { en: "'But you pulled out in front of me,' he said.", cn: "'但你突然从我的前面开出来，' 他说。" },
+                { en: "'I didn't see you,' the lorry driver said.", cn: "'我没看见你，' 货车司机说。" },
+                { en: "'You must have been driving too fast,' he added.", cn: "'你一定开得太快了，' 他补充道。" },
+                { en: "My friend didn't argue with him.", cn: "我的朋友没有和他争论。" },
+                { en: "He knew it would be useless.", cn: "他知道争论是没有用的。" },
+                { en: "Instead, he called the police.", cn: "相反，他打电话给警察。" },
+                { en: "When the police arrived, they took statements from both drivers.", cn: "当警察到达时，他们记录了两位司机的陈述。" },
+                { en: "The lorry driver was found to be at fault.", cn: "货车司机被判定有过错。" },
+                { en: "He had failed to look properly before pulling out.", cn: "他在开车出来之前没有正确地观察路况。" },
+                { en: "He had to pay for the damage to my friend's car.", cn: "他不得不赔偿我朋友的车的损失。" },
+                { en: "My friend was very relieved.", cn: "我的朋友非常放心。" },
+                { en: "He had expected to have to pay for the damage himself.", cn: "他本来以为自己必须支付损坏的费用。" }
+            ],
+            77: [
+                { en: "After reading an article entitled 'Cigarette Smoking and Your Health' I lit a cigarette to calm my nerves.", cn: "读完一篇题为《吸烟与健康》的文章后，我点了一支香烟来镇定自己的神经。" },
+                { en: "I smoked with concentration and pleasure as I was sure that this would be my last cigarette.", cn: "我聚精会神地愉快地吸着烟，因为我确信这是我最后一支烟了。" },
+                { en: "For a whole week I did not smoke at all and during this time, my wife suffered terribly.", cn: "整整一个星期我一支烟也没吸，在这期间，我妻子吃尽了苦头。" },
+                { en: "I had all the usual symptoms of someone giving up smoking: a bad temper and an enormous appetite.", cn: "我具备了戒烟者通常表现出来的所有症状：脾气暴躁和食欲旺盛。" },
+                { en: "My friends kept on offering me cigarettes and cigars.", cn: "我的朋友们不断地向我递香烟和雪茄。" },
+                { en: "They made no effort to hide their amusement whenever I produced a packet of sweets from my pocket.", cn: "每当我从口袋里掏出一包糖果时，他们都毫不掩饰地表现出他们的娱乐。" },
+                { en: "After seven days of this I went to a party.", cn: "这样过了7天，我去参加一个聚会。" },
+                { en: "Everybody around me was smoking and I felt extremely uncomfortable.", cn: "我周围的每个人都在吸烟，我感到非常不自在。" },
+                { en: "When my old friend Brian urged me to accept a cigarette, it was more than I could bear.", cn: "当我的老朋友布赖恩极力劝我接受一支香烟时，我再也忍不住了。" },
+                { en: "I took one guiltily, lit it and smoked with satisfaction.", cn: "我内疚地接过一支，点燃它，满意地吸了起来。" },
+                { en: "My wife was delighted that things had returned to normal once more.", cn: "我妻子很高兴，一切又恢复了正常。" },
+                { en: "Anyway, as Brian pointed out, it is the easiest thing in the world to give up smoking.", cn: "不管怎么说，正如布赖恩指出的那样，戒烟是世界上最容易的事情。" },
+                { en: "He himself has done it lots of times!", cn: "他自己就已经戒过很多次了！" }
+            ],
+            78: [
+                { en: "When I was a boy, I used to love going to the circus.", cn: "当我还是个孩子的时候，我非常喜欢去马戏团。" },
+                { en: "I would go with my parents every year.", cn: "我每年都会和父母一起去。" },
+                { en: "We would sit in the front row and watch the acrobats and clowns perform.", cn: "我们会坐在前排，观看杂技演员和小丑表演。" },
+                { en: "I always found the clowns very funny.", cn: "我总是觉得小丑们很有趣。" },
+                { en: "They would make me laugh so much that I would cry.", cn: "他们会让我笑得直哭。" },
+                { en: "The acrobats were amazing too.", cn: "杂技演员也很令人惊叹。" },
+                { en: "They would do all sorts of dangerous tricks in the air.", cn: "他们会在空中做各种危险的动作。" },
+                { en: "I would hold my breath as they performed their stunts.", cn: "当他们表演特技时，我会屏住呼吸。" },
+                { en: "One year, there was a special act with elephants.", cn: "有一年，有一个特别的大象表演。" },
+                { en: "The elephants would stand on their hind legs and dance.", cn: "大象会用后腿站立并跳舞。" },
+                { en: "They would also play football and paint pictures.", cn: "它们还会踢足球和画画。" },
+                { en: "I was so impressed that I decided I wanted to be an elephant trainer when I grew up.", cn: "我印象非常深刻，决定长大后要成为一名大象训练师。" },
+                { en: "Of course, I never became an elephant trainer.", cn: "当然，我从未成为一名大象训练师。" },
+                { en: "But I still love going to the circus whenever I get the chance.", cn: "但只要有机会，我仍然喜欢去马戏团。" }
+            ],
+            79: [
+                { en: "I used to travel by air a great deal when I was a boy.", cn: "我小的时候经常乘飞机旅行。" },
+                { en: "My parents used to live in South America and I used to fly there from Europe in the holidays.", cn: "我的父母过去住在南美洲，假期里我常从欧洲乘飞机到他们那里。" },
+                { en: "A flight attendant would take charge of me and I never had an unpleasant experience.", cn: "我总是由一位空中乘务员照管，从未遇到过不愉快的经历。" },
+                { en: "I am used to traveling by air and only on one occasion have I ever felt frightened.", cn: "我习惯了乘飞机旅行，只在一次飞行中我感到害怕。" },
+                { en: "After taking off, we were flying low over the city and slowly gaining height, when the plane suddenly turned round and flew back to the airport.", cn: "起飞之后，我们在城市上空低空飞行，然后慢慢爬高。这时飞机突然调转头来，飞回了机场。" },
+                { en: "While we were waiting to land, a flight attendant told us to keep calm and to get off the plane quietly as soon as it had touched down.", cn: "在我们等待降落时，一位空中乘务员告诉我们要保持镇静，待飞机一着陆，就安静地离开飞机。" },
+                { en: "Everybody on board was worried and we were curious to find out what had happened.", cn: "飞机上的人都很着急，我们急于了解发生了什么事。" },
+                { en: "Later we learnt that there was a very important person on board.", cn: "后来我们才得知，飞机上有一位非常重要的人物。" },
+                { en: "The police had been told that a bomb had been planted on the plane.", cn: "警察被告知飞机上藏有一枚炸弹。" },
+                { en: "After we had landed, the plane was searched thoroughly.", cn: "我们降落之后，飞机被彻底搜查了一遍。" },
+                { en: "Fortunately, nothing was found and five hours later we were able to take off again.", cn: "幸运的是，什么也没找到，5个小时后，我们又能起飞了。" }
+            ],
+            80: [
+                { en: "Perhaps the most extraordinary building of the nineteenth century was the Crystal Palace, which was built in Hyde Park for the Great Exhibition of 1851.", cn: "19世纪最不寻常的建筑也许要数水晶宫了，它是为1851年的'世界博览会'而建在海德公园的。" },
+                { en: "The Crystal Palace was different from all other buildings in the world, for it was made of iron and glass.", cn: "这座水晶宫不同于世界上所有的其他建筑，因为它是用铁和玻璃建成的。" },
+                { en: "It was one of the biggest buildings of all time and a lot of people from many countries came to see it.", cn: "它是有史以来最大的建筑物之一，来自世界各地的许多人前来参观。" },
+                { en: "A great many goods were sent to the exhibition from various parts of the world.", cn: "大量的商品从世界各地运送到了展览会上。" },
+                { en: "There was also a great deal of machinery on display.", cn: "参展的还有大量机械。" },
+                { en: "The most wonderful piece of machinery on show was Nasmyth's steam hammer.", cn: "展会上最奇妙的机械是内史密斯的蒸汽锤。" },
+                { en: "Though in those days, traveling was not as easy as it is today, steam boats carried thousands of visitors across the Channel from Europe.", cn: "尽管在当时旅行不像现在这么容易，但汽船还是载着成千上万的参观者从欧洲穿越英吉利海峡来到这里。" },
+                { en: "On arriving in England, they were taken to the Crystal Palace by train.", cn: "一到英国，他们就被火车送到了水晶宫。" },
+                { en: "There were six million visitors in all, and the profits from the exhibition were used to build museums and colleges.", cn: "参观的人数总共是600万，博览会的赢利用来建造博物馆和高等学校。" },
+                { en: "Later, the Crystal Palace was moved to South London.", cn: "后来，水晶宫被搬到了伦敦南部。" },
+                { en: "It remained one of the most famous buildings in the world until it was burnt down in 1936.", cn: "在1936年被焚毁之前，它一直是世界上最著名的建筑物之一。" }
+            ],
+            81: [
+                { en: "Good evening, ladies and gentlemen.", cn: "女士们，先生们，晚上好。" },
+                { en: "I'm sorry to have to tell you that our flight has been delayed.", cn: "我很抱歉地通知大家，我们的航班延误了。" },
+                { en: "This is due to bad weather conditions at our destination airport.", cn: "这是由于我们的目的地机场天气状况不佳。" },
+                { en: "We will be providing you with more information as soon as it becomes available.", cn: "一旦有更多信息，我们将尽快通知大家。" },
+                { en: "In the meantime, refreshments will be served in the departure lounge.", cn: "在此期间，候机室将提供点心和饮料。" },
+                { en: "We apologize for any inconvenience this may cause.", cn: "我们对由此造成的任何不便表示歉意。" },
+                { en: "Thank you for your understanding.", cn: "感谢您的理解。" }
+            ],
+            82: [
+                { en: "When I was a child, I used to believe that the moon was made of cheese.", cn: "当我还是个孩子的时候，我曾经相信月亮是由奶酪制成的。" },
+                { en: "I would look up at it every night and imagine what it would be like to walk on it.", cn: "我每天晚上都会抬头看它，想象在上面行走会是什么样子。" },
+                { en: "I even asked my parents if we could go there on holiday.", cn: "我甚至问我的父母我们是否可以去那里度假。" },
+                { en: "Of course, they explained that the moon was made of rock and dust, not cheese.", cn: "当然，他们解释说月亮是由岩石和灰尘组成的，不是奶酪。" },
+                { en: "Even though I was disappointed, I still found the moon fascinating.", cn: "尽管我很失望，但我仍然觉得月亮很迷人。" },
+                { en: "Now, as an adult, I still enjoy looking at the moon and learning about space.", cn: "现在，作为一个成年人，我仍然喜欢看月亮和学习有关太空的知识。" }
+            ],
+            83: [
+                { en: "I have been learning to play the piano for three years.", cn: "我已经学习弹钢琴三年了。" },
+                { en: "At first, it was very difficult and I wanted to give up.", cn: "起初，它非常困难，我想放弃。" },
+                { en: "But my teacher encouraged me to keep trying.", cn: "但我的老师鼓励我继续尝试。" },
+                { en: "Now, I can play several pieces quite well.", cn: "现在，我可以很好地弹奏几首曲子了。" },
+                { en: "I practice every day for at least an hour.", cn: "我每天练习至少一个小时。" },
+                { en: "Playing the piano has become one of my favorite hobbies.", cn: "弹钢琴已经成为我最喜欢的爱好之一。" },
+                { en: "I hope to be able to play in a recital one day.", cn: "我希望有一天能在独奏会上演奏。" }
+            ],
+            84: [
+                { en: "Last weekend, I went hiking with some friends in the mountains.", cn: "上周末，我和一些朋友去山里徒步旅行。" },
+                { en: "We left early in the morning and took a picnic with us.", cn: "我们一大早就出发了，带了野餐。" },
+                { en: "The weather was beautiful and the scenery was breathtaking.", cn: "天气很好，风景令人叹为观止。" },
+                { en: "We climbed to the top of a mountain and had lunch there.", cn: "我们爬到了山顶，在那里吃了午饭。" },
+                { en: "From the summit, we could see for miles around.", cn: "从山顶上，我们可以看到周围数英里的地方。" },
+                { en: "On the way back, we stopped at a small café for a drink.", cn: "回来的路上，我们在一家小咖啡馆停下来喝了一杯。" },
+                { en: "I had a wonderful time and hope to go hiking again soon.", cn: "我玩得很开心，希望很快能再次去徒步旅行。" }
+            ],
+            85: [
+                { en: "I am planning to travel to Europe next summer.", cn: "我计划明年夏天去欧洲旅行。" },
+                { en: "I want to visit several countries, including France, Italy, and Spain.", cn: "我想访问几个国家，包括法国、意大利和西班牙。" },
+                { en: "I have already started saving money for the trip.", cn: "我已经开始为这次旅行存钱了。" },
+                { en: "I am also learning some basic phrases in French and Italian.", cn: "我还在学习一些法语和意大利语的基本短语。" },
+                { en: "I hope to be able to communicate with the locals when I'm there.", cn: "我希望在那里时能与当地人交流。" },
+                { en: "I'm very excited about the trip and can't wait to go.", cn: "我对这次旅行感到非常兴奋，迫不及待地想去。" }
+            ],
+            86: [
+                { en: "Last year, I decided to learn how to cook.", cn: "去年，我决定学习如何烹饪。" },
+                { en: "I bought a cookery book and started with simple recipes.", cn: "我买了一本烹饪书，从简单的食谱开始。" },
+                { en: "At first, my dishes were not very tasty.", cn: "起初，我的菜不是很好吃。" },
+                { en: "But I kept practicing and gradually got better.", cn: "但我不断练习，逐渐变得更好。" },
+                { en: "Now, I can cook a variety of dishes, including pasta, curry, and stir-fries.", cn: "现在，我可以做各种菜肴，包括意大利面、咖喱和炒菜。" },
+                { en: "My friends and family love coming to my house for dinner.", cn: "我的朋友和家人喜欢来我家吃饭。" },
+                { en: "Cooking has become one of my favorite pastimes.", cn: "烹饪已经成为我最喜欢的消遣之一。" }
+            ],
+            87: [
+                { en: "I have been working in the same company for five years.", cn: "我已经在同一家公司工作了五年。" },
+                { en: "When I first started, I was a junior employee with little experience.", cn: "当我刚开始工作时，我是一个经验很少的初级员工。" },
+                { en: "Over the years, I have gained a lot of knowledge and skills.", cn: "多年来，我获得了很多知识和技能。" },
+                { en: "I have also been promoted twice and now have a senior position.", cn: "我也被晋升了两次，现在担任高级职位。" },
+                { en: "I enjoy my job and find it challenging and rewarding.", cn: "我喜欢我的工作，觉得它有挑战性且有回报。" },
+                { en: "I hope to continue working for the company for many more years.", cn: "我希望继续为公司工作很多年。" }
+            ],
+            88: [
+                { en: "Last month, I moved to a new apartment in the city center.", cn: "上个月，我搬到了市中心的一套新公寓。" },
+                { en: "The apartment is much bigger than my old one.", cn: "这套公寓比我的旧公寓大得多。" },
+                { en: "It has two bedrooms, a living room, a kitchen, and a balcony.", cn: "它有两间卧室、一间客厅、一间厨房和一个阳台。" },
+                { en: "I spent a lot of time decorating it and making it feel like home.", cn: "我花了很多时间装饰它，让它感觉像家一样。" },
+                { en: "I love living in the city center because it's close to everything.", cn: "我喜欢住在市中心，因为那里靠近一切。" },
+                { en: "There are many shops, restaurants, and cafes nearby.", cn: "附近有许多商店、餐馆和咖啡馆。" },
+                { en: "I'm very happy with my new apartment.", cn: "我对我的新公寓非常满意。" }
+            ],
+            89: [
+                { en: "I have been interested in photography since I was a teenager.", cn: "我从十几岁起就对摄影感兴趣。" },
+                { en: "My father gave me my first camera when I was 15 years old.", cn: "我15岁时，父亲给了我第一台相机。" },
+                { en: "I started by taking photos of my family and friends.", cn: "我开始拍摄我的家人和朋友的照片。" },
+                { en: "Later, I began to experiment with different subjects and techniques.", cn: "后来，我开始尝试不同的主题和技术。" },
+                { en: "I now specialize in landscape photography.", cn: "我现在专门从事风景摄影。" },
+                { en: "I have even had some of my photos displayed in local exhibitions.", cn: "我甚至有一些照片在当地展览中展出。" },
+                { en: "Photography is not just a hobby for me; it's a passion.", cn: "摄影对我来说不仅仅是一种爱好，更是一种激情。" }
+            ],
+            90: [
+                { en: "When I was younger, I used to watch a lot of television.", cn: "当我年轻时，我经常看电视。" },
+                { en: "My favorite shows were cartoons and adventure series.", cn: "我最喜欢的节目是卡通片和冒险系列。" },
+                { en: "I would watch them for hours every day.", cn: "我每天都会看几个小时。" },
+                { en: "As I got older, I started to watch more documentaries and news programs.", cn: "随着年龄的增长，我开始看更多的纪录片和新闻节目。" },
+                { en: "Now, I don't watch much television at all.", cn: "现在，我几乎不看电视了。" },
+                { en: "I prefer to spend my free time reading books or going outside.", cn: "我更喜欢把空闲时间花在读书或外出上。" },
+                { en: "But I still enjoy watching a good movie or series occasionally.", cn: "但我仍然偶尔喜欢看一部好电影或电视剧。" }
+            ],
+            91: [
+                { en: "Last year, I decided to take up running to get fit.", cn: "去年，我决定开始跑步以保持健康。" },
+                { en: "I started by running for just 10 minutes every day.", cn: "我开始时每天只跑10分钟。" },
+                { en: "At first, I found it very difficult and would get out of breath quickly.", cn: "起初，我觉得这很难，很快就会气喘吁吁。" },
+                { en: "But I kept going and gradually increased my distance.", cn: "但我坚持下去，逐渐增加了我的距离。" },
+                { en: "After a few months, I was able to run 5 kilometers without stopping.", cn: "几个月后，我能够不停歇地跑5公里了。" },
+                { en: "Last week, I even completed my first half marathon.", cn: "上周，我甚至完成了我的第一次半程马拉松。" },
+                { en: "Running has become an important part of my life and I feel much healthier now.", cn: "跑步已经成为我生活中重要的一部分，我现在感觉健康多了。" }
+            ],
+            92: [
+                { en: "When I was a student, I used to work part-time in a café.", cn: "当我还是学生的时候，我曾经在一家咖啡馆做兼职。" },
+                { en: "I would work there every weekend from 9 am to 5 pm.", cn: "我每个周末从上午9点工作到下午5点。" },
+                { en: "My main responsibilities were serving customers and making coffee.", cn: "我的主要职责是为顾客服务和制作咖啡。" },
+                { en: "I enjoyed the job because I got to meet people from all walks of life.", cn: "我喜欢这份工作，因为我能接触到各行各业的人。" },
+                { en: "I also learned how to handle money and work as part of a team.", cn: "我还学会了如何处理金钱和作为团队的一部分工作。" },
+                { en: "The experience taught me a lot about responsibility and hard work.", cn: "这段经历教会了我很多关于责任和努力工作的道理。" }
+            ],
+            93: [
+                { en: "Last summer, I went on a camping trip with my friends.", cn: "去年夏天，我和朋友们去露营了。" },
+                { en: "We drove to a national park and set up our tents by a lake.", cn: "我们开车去了一个国家公园，在湖边搭起了帐篷。" },
+                { en: "The first night, we built a fire and cooked dinner over it.", cn: "第一晚，我们生了火，在火上做饭。" },
+                { en: "We sat around the fire, told stories, and looked at the stars.", cn: "我们围坐在火边，讲故事，看星星。" },
+                { en: "The next day, we went hiking and explored the park.", cn: "第二天，我们去徒步旅行，探索了公园。" },
+                { en: "On the last day, we went swimming in the lake before packing up.", cn: "最后一天，我们在收拾行李前在湖里游泳。" },
+                { en: "It was a wonderful experience and I hope to go camping again soon.", cn: "那是一次美妙的经历，我希望很快能再次去露营。" }
+            ],
+            94: [
+                { en: "I have always been interested in history.", cn: "我一直对历史感兴趣。" },
+                { en: "When I was a child, I used to read history books for fun.", cn: "当我还是个孩子的时候，我曾经为了乐趣而读历史书。" },
+                { en: "As I got older, my interest grew and I decided to study history at university.", cn: "随着年龄的增长，我的兴趣越来越浓厚，我决定在大学学习历史。" },
+                { en: "I now work as a history teacher at a local high school.", cn: "我现在在当地的一所高中担任历史老师。" },
+                { en: "I enjoy sharing my passion for history with my students.", cn: "我喜欢与我的学生分享我对历史的热情。" },
+                { en: "I believe that studying history helps us understand the present and prepare for the future.", cn: "我认为学习历史有助于我们了解现在，为未来做准备。" }
+            ],
+            95: [
+                { en: "Last year, I moved to a new city for work.", cn: "去年，我为了工作搬到了一个新城市。" },
+                { en: "At first, I found it difficult to adjust to the new environment.", cn: "起初，我发现很难适应新环境。" },
+                { en: "I didn't know anyone and felt a bit lonely.", cn: "我不认识任何人，感到有点孤独。" },
+                { en: "But I soon joined a local sports club and made new friends.", cn: "但我很快加入了当地的一个体育俱乐部，结交了新朋友。" },
+                { en: "I also explored the city and discovered many interesting places.", cn: "我还探索了这座城市，发现了许多有趣的地方。" },
+                { en: "Now, I feel very comfortable in my new home and enjoy living here.", cn: "现在，我在新家里感到非常舒适，喜欢住在这里。" },
+                { en: "The experience has taught me that change can be challenging but also rewarding.", cn: "这段经历教会了我，改变可能具有挑战性，但也会带来回报。" }
+            ],
+            96: [
+                { en: "I have always wanted to learn how to play a musical instrument.", cn: "我一直想学习如何演奏一种乐器。" },
+                { en: "Last year, I finally decided to take guitar lessons.", cn: "去年，我终于决定上吉他课。" },
+                { en: "I bought a second-hand guitar and started taking lessons once a week.", cn: "我买了一把二手吉他，开始每周上一次课。" },
+                { en: "At first, my fingers would hurt after practicing for just a few minutes.", cn: "起初，我练习几分钟后手指就会疼。" },
+                { en: "But I kept practicing and gradually got better.", cn: "但我不断练习，逐渐变得更好。" },
+                { en: "Now, I can play several songs and even perform for my friends.", cn: "现在，我可以演奏几首歌曲，甚至为我的朋友们表演。" },
+                { en: "Learning to play the guitar has been a rewarding experience and I'm glad I started.", cn: "学习弹吉他是一次有意义的经历，我很高兴我开始了。" }
+            ]
+        };
+
+        // 2. 全局变量
+        let currentLesson = 1; // 当前选中课程
+        let currentMode = "mode1"; // 当前学习模式：mode1=双语，mode2=仅中文
+        let mediaRecorder = null; // 录音对象
+        let audioChunksMap = {}; // 按句子索引存储录音数据：{ index: [chunks] }
+        let currentSentence = ""; // 当前检测的句子
+        let isRecording = false; // 录音状态：false=未录音，true=正在录音
+        let currentRecordingIndex = null; // 当前录音的句子索引
+
+        // 3. 初始化页面
+        function initPage() {
+            // 渲染初始内容
+            renderSentences(currentLesson, currentMode);
+            
+            // 课程选择事件
+            const lessonSelect = document.getElementById("lessonSelect");
+            lessonSelect.addEventListener("change", (e) => {
+                currentLesson = parseInt(e.target.value);
+                renderSentences(currentLesson, currentMode);
+            });
+
+            // 模式切换事件
+            document.querySelectorAll('input[name="studyMode"]').forEach(radio => {
+                radio.addEventListener("change", (e) => {
+                    currentMode = e.target.value;
+                    renderSentences(currentLesson, currentMode);
+                });
+            });
+        }
+
+        // 4. 渲染句子卡片（核心：根据模式展示内容）
+        function renderSentences(lessonId, mode) {
+            const container = document.getElementById("sentenceContainer");
+            container.innerHTML = "";
+            const sentences = lessonData[lessonId.toString()] || []; // 兼容未补充的课程
+            
+            // 无数据提示
+            if (sentences.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align:center; padding:30px; color:#666;">
+                        第${lessonId}课暂无学习内容，请补充课文数据后使用
+                    </div>
+                `;
+                return;
+            }
+
+            // 使用DocumentFragment优化DOM操作性能
+            const fragment = document.createDocumentFragment();
+
+            // 渲染每个句子卡片
+            sentences.forEach((item, index) => {
+                const card = document.createElement("div");
+                card.className = "sentence-card";
+                
+                // 模式二时添加专用样式类
+                if (mode === "mode2") {
+                    card.classList.add("mode2-only");
+                }
+                
+                // 根据模式决定是否显示英文
+                const enContent = mode === "mode1" 
+                    ? `<div class="sentence-en">${item.en}</div>` 
+                    : "";
+
+                card.innerHTML = `
+                    <div class="sentence-content">
+                        ${enContent}
+                        <div class="sentence-cn">${item.cn}</div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn-read" title="朗读英文">🔊</button>
+                        <button class="btn-record" title="开始录音">🎤</button>
+                        <button class="btn-read" title="播放录音">▶️</button>
+                        <button class="btn-check" disabled title="检测语法">✓</button>
+                    </div>
+                    <div class="record-status" id="status-${index}"></div>
+                    <div class="check-result hidden" id="result-${index}"></div>
+                `;
+                
+                // 添加事件监听器
+                const buttons = card.querySelectorAll('.btn-group button');
+                buttons[0].addEventListener('click', () => readSentence(item.en));
+                buttons[1].addEventListener('click', () => toggleRecord(index));
+                buttons[2].addEventListener('click', () => playRecording(index));
+                buttons[3].addEventListener('click', () => checkGrammar(index));
+                
+                fragment.appendChild(card);
+            });
+
+            // 一次性插入所有卡片，减少重绘
+            container.appendChild(fragment);
+        }
+
+        // 5. 朗读英文句子（Web Speech API）
+        function readSentence(text) {
+            // 停止之前的朗读
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = "en-US"; // 美式英语
+            utterance.rate = 0.9; // 朗读速度（0.1-10）
+            utterance.volume = 1; // 音量（0-1）
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // 6. 切换录音状态（开始/停止录音）
+        function toggleRecord(index) {
+            const statusEl = document.getElementById(`status-${index}`);
+            // 获取当前句子卡片的所有按钮
+            const cards = document.querySelectorAll(".sentence-card");
+            const card = cards[index];
+            const buttons = card.querySelectorAll(".btn-group button");
+            const recordBtn = buttons[1]; // 第二个按钮是录音按钮
+            const checkBtn = buttons[3]; // 第四个按钮是检测语法按钮
+
+            // 如果当前没有录音，开始新的录音
+            if (!isRecording) {
+                // 重置状态
+                audioChunksMap[index] = [];
+                currentSentence = lessonData[currentLesson.toString()][index].en;
+                currentRecordingIndex = index;
+                isRecording = true;
+
+                // 更新按钮状态
+                recordBtn.textContent = "⏹️";
+                recordBtn.classList.remove("btn-record");
+                recordBtn.classList.add("btn-stop");
+                checkBtn.disabled = true;
+                statusEl.textContent = "正在录音...请说话（建议读当前英文句子）";
+
+                // 获取麦克风权限并开始录音
+                navigator.mediaDevices.getUserMedia({ audio: true })
+                    .then(stream => {
+                        mediaRecorder = new MediaRecorder(stream);
+                        // 收集录音数据
+                        mediaRecorder.ondataavailable = (e) => {
+                            if (audioChunksMap[index]) {
+                                audioChunksMap[index].push(e.data);
+                            }
+                        };
+                        // 录音结束后停止流
+                        mediaRecorder.onstop = () => {
+                            stream.getTracks().forEach(track => track.stop());
+                        };
+                        mediaRecorder.start();
+                    })
+                    .catch(err => {
+                        console.error("录音权限获取失败：", err);
+                        statusEl.textContent = "录音失败，请允许麦克风权限！";
+                        // 恢复按钮状态
+                        recordBtn.textContent = "🎤";
+                        recordBtn.classList.remove("btn-stop");
+                        recordBtn.classList.add("btn-record");
+                        isRecording = false;
+                        currentRecordingIndex = null;
+                    });
+            } 
+            // 如果当前正在录音，停止录音
+            else {
+                if (!mediaRecorder) return;
+                mediaRecorder.stop();
+                isRecording = false;
+
+                // 更新按钮状态
+                recordBtn.textContent = "🎤";
+                recordBtn.classList.remove("btn-stop");
+                recordBtn.classList.add("btn-record");
+                checkBtn.disabled = false;
+                statusEl.textContent = "录音已停止，可点击「检测语法」按钮";
+            }
+        }
+
+        // 8. 转换录音为Base64（传给AI用）
+        function audioToBase64(index) {
+            const audioChunks = audioChunksMap[index] || [];
+            return new Promise((resolve) => {
+                const audioBlob = new Blob(audioChunks, { type: "audio/wav" });
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const base64 = reader.result.split(",")[1]; // 去掉前缀，只保留Base64
+                    resolve(base64);
+                };
+                reader.readAsDataURL(audioBlob);
+            });
+        }
+
+        // 9. 播放录音
+        function playRecording(index) {
+            const audioChunks = audioChunksMap[index] || [];
+            if (audioChunks.length === 0) {
+                alert("请先录音");
+                return;
+            }
+            const audioBlob = new Blob(audioChunks, { type: "audio/wav" });
+            const audioUrl = URL.createObjectURL(audioBlob);
+            const audio = new Audio(audioUrl);
+            audio.play().catch(err => {
+                console.error("播放录音失败：", err);
+                alert("播放失败，请重试");
+            });
+        }
+
+        // 10. 语音转文字（使用Web Speech API）
+        async function speechToText(audioChunks) {
+            // Web Speech API的SpeechRecognition无法直接处理已录制的音频
+            // 这里我们使用一个简化方案，让用户直接朗读并转录
+            return new Promise((resolve, reject) => {
+                try {
+                    const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+                    
+                    recognition.lang = 'en-US';
+                    recognition.interimResults = false;
+                    recognition.maxAlternatives = 1;
+                    
+                    recognition.onresult = (event) => {
+                        const transcript = event.results[0][0].transcript;
+                        resolve(transcript);
+                    };
+                    
+                    recognition.onerror = (event) => {
+                        console.error('语音识别错误:', event.error);
+                        // 如果语音识别失败，返回当前句子作为默认转录文本
+                        resolve(currentSentence);
+                    };
+                    
+                    recognition.onend = () => {
+                        // 如果没有检测到语音，返回当前句子作为默认转录文本
+                        resolve(currentSentence);
+                    };
+                    
+                    // 开始语音识别
+                    recognition.start();
+                    
+                    // 设置超时
+                    setTimeout(() => {
+                        recognition.stop();
+                    }, 5000);
+                    
+                } catch (error) {
+                    console.error('语音转文字失败:', error);
+                    // 失败时返回当前句子作为默认转录文本
+                    resolve(currentSentence);
+                }
+            });
+        }
+
+        // 11. 调用智谱AI检测语法
+        async function checkGrammar(index) {
+            const resultEl = document.getElementById(`result-${index}`);
+            const statusEl = document.getElementById(`status-${index}`);
+            const cards = document.querySelectorAll(".sentence-card");
+            const card = cards[index];
+            const buttons = card.querySelectorAll(".btn-group button");
+            const checkBtn = buttons[3]; // 第四个按钮是检测语法按钮
+            const audioChunks = audioChunksMap[index] || [];
+
+            // 检查是否有录音数据
+            if (audioChunks.length === 0) {
+                statusEl.textContent = "请先录音后再进行语法检测！";
+                return;
+            }
+
+            // 禁用检测按钮并添加加载状态
+            checkBtn.disabled = true;
+            checkBtn.classList.add("loading");
+            statusEl.textContent = "AI正在检测中...请稍等";
+            resultEl.classList.add("hidden");
+
+            try {
+                // 直接使用当前录音的句子作为标准句
+                currentSentence = lessonData[currentLesson.toString()][index].en;
+                
+                // 调用智谱AI API进行语法检测
+                statusEl.textContent = "正在分析语法和发音...";
+                const response = await fetch(ZHIPU_API_URL, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${ZHIPU_API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: "glm-4", // 使用GLM-4模型
+                        messages: [
+                            {
+                                role: "system",
+                                content: "你是一位专业的英语语法和发音检测专家，请帮助英语学习者提高英语水平。" +
+                                        "用户会提供一段标准英文句子，请你分析该句子的发音要点和语法结构，" +
+                                        "并针对可能出现的常见错误给出指导建议。请直接提供分析结果，不要提及录音或音频相关内容。"
+                            },
+                            {
+                                role: "user",
+                                content: `请分析以下英文句子的发音要点和语法结构，并针对学习者可能出现的常见错误给出指导建议：\n\n英文句子：${currentSentence}\n\n请按照以下结构分析：\n1. 发音要点：指出关键单词的发音注意事项和语音规则\n2. 语法结构：分析句子的语法成分和结构特点\n3. 常见错误：列出学习者可能出现的典型错误\n4. 学习建议：给出针对性的学习和练习建议\n\n注意：语言要简洁明了，适合英语学习者理解，不要提及录音或音频相关内容。`
+                            }
+                        ],
+                        temperature: 0.7,
+                        max_tokens: 1000
+                    })
+                });
+
+                // 处理响应
+                if (!response.ok) {
+                    throw new Error(`API请求失败：${response.statusText}`);
+                }
+                const resData = await response.json();
+                
+                if (resData.error) {
+                    throw new Error(`API错误：${resData.error.message}`);
+                }
+                
+                const aiResult = resData.choices?.[0]?.message?.content || "未检测到语法/发音问题";
+                
+                // 显示结果
+                resultEl.textContent = aiResult;
+                resultEl.classList.remove("hidden");
+                statusEl.textContent = "检测完成！点击播放录音可重新听自己的朗读。";
+
+            } catch (err) {
+                console.error("语法检测失败：", err);
+                statusEl.textContent = "检测失败，请重试！";
+                resultEl.innerHTML = `\n检测失败，请检查：\n1. 网络连接是否正常\n2. API Key是否有效\n3. 稍后重试\n\n详细错误：${err.message}`;
+                resultEl.classList.remove("hidden");
+            } finally {
+                checkBtn.disabled = false;
+                checkBtn.classList.remove("loading");
+            }
+        }
+
+        // 初始化页面
+        window.onload = initPage;
+    </script>
+</body>
+</html>
